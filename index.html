@@ -1631,7 +1631,7 @@ html[lang] .hero-mascot:focus-visible { outline: 3px solid var(--purple); outlin
 @media (max-width: 900px) { html[lang] .hero-mascot { right: 14px; top: 96px; width: 104px; } .hm-bubble { font-size: 11.5px; padding: 6px 10px; right: calc(100% - 14px); } }
 @media (min-width: 901px) and (max-width: 1180px) { html[lang] .hero-mascot { right: 150px; width: 140px; } }
 
-/* ── cursor sparkle trail ── */
+/* ── cursor / touch sparkle trail ── */
 .trail-bit {
   position: fixed;
   z-index: 99980;
@@ -1654,7 +1654,7 @@ html[lang] .hero-mascot:focus-visible { outline: 3px solid var(--purple); outlin
   25%  { opacity: 1; transform: translate(-50%,-70%) scale(1.15) rotate(20deg); }
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 46px)) scale(.3) rotate(var(--rot)); }
 }
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   .trail-bit { display: none; }
 }
 
@@ -3563,7 +3563,7 @@ window.addEventListener('mousemove', (e) => { gx = e.clientX; gy = e.clientY; })
 // CURSOR SPARKLE TRAIL
 // ══════════════════════════════════════════════════════════════
 (function initTrail() {
-  if (matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Same tech icons used on the Experience page
   const ICONS = [
@@ -3581,13 +3581,13 @@ window.addEventListener('mousemove', (e) => { gx = e.clientX; gy = e.clientY; })
 
   let lx = -99, ly = -99, last = 0, live = 0;
 
-  window.addEventListener('mousemove', (e) => {
+  function spawn(x, y) {
     const now = performance.now();
     if (now - last < 42 || live > 36) return;
-    if (Math.hypot(e.clientX - lx, e.clientY - ly) < 16) return;
+    if (Math.hypot(x - lx, y - ly) < 16) return;
 
-    lx = e.clientX;
-    ly = e.clientY;
+    lx = x;
+    ly = y;
     last = now;
 
     const el = document.createElement('span');
@@ -3602,6 +3602,18 @@ window.addEventListener('mousemove', (e) => { gx = e.clientX; gy = e.clientY; })
     document.body.appendChild(el);
     live++;
     setTimeout(() => { el.remove(); live--; }, 950);
+  }
+
+  // Desktop mouse
+  window.addEventListener('mousemove', (e) => {
+    spawn(e.clientX, e.clientY);
+  }, { passive: true });
+
+  // Mobile / touch devices
+  window.addEventListener('touchmove', (e) => {
+    if (!e.touches || !e.touches[0]) return;
+    const t = e.touches[0];
+    spawn(t.clientX, t.clientY);
   }, { passive: true });
 })();
 
