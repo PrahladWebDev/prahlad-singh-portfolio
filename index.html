@@ -423,10 +423,12 @@ overflow: hidden;
 .art-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .art-tags span { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--muted); }
 .art-empty { grid-column: 1 / -1; border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 38px 20px; text-align: center; color: var(--muted); font-size: 13px; }
-.art-grid[hidden], .art-reader[hidden] { display: none !important; }   /* display:grid on .art-grid was overriding [hidden], so the list stayed visible above the opened article */
+.art-grid[hidden], .art-reader[hidden], .art-more-wrap[hidden] { display: none !important; }   /* display:grid on .art-grid was overriding [hidden], so the list stayed visible above the opened article */
 .art-reader { max-width: min(100%, 1040px); }
 #section-articles.reading > .eyebrow, #section-articles.reading > .sec-title, #section-articles.reading > .sec-sub { display: none; }
 .art-back { margin-bottom: 22px; }
+.art-more-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 26px; }
+.art-more-count { font-family: var(--mono); font-size: 10.5px; letter-spacing: .6px; color: var(--faint); text-transform: uppercase; }
 .art-cover { width: 100%; border-radius: var(--radius); margin-bottom: 22px; display: block; border: 1px solid var(--line); }
 .art-r-title { font-family: var(--display); font-size: clamp(28px, 4.6vw, 44px); font-weight: 800; letter-spacing: -1px; line-height: 1.12; color: var(--text); margin: 8px 0 14px; }
 .art-body { font-size: 17.5px; line-height: 1.85; color: var(--text); margin-top: 22px; overflow-wrap: anywhere; }
@@ -2385,6 +2387,10 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
       <p class="sec-sub">Things I learned while building — written down so I do not forget them</p>
 
       <div id="art-list" class="art-grid" aria-live="polite"></div>
+      <div id="art-more-wrap" class="art-more-wrap" hidden>
+        <button type="button" class="btn" id="art-more">LOAD MORE</button>
+        <div class="art-more-count" id="art-more-count"></div>
+      </div>
 
       <article id="art-reader" class="art-reader" hidden>
         <button type="button" class="btn art-back" id="art-back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All articles</button>
@@ -4628,6 +4634,8 @@ fetchFullGitHub();
   const full = {};                // slug -> article (full)
   let pending = null;             // slug to open once the section is shown (from the About teaser)
   let current = '';               // slug currently shown in the reader ('' = list)
+  const PAGE = 6;                 // articles shown per "Load more" step
+  let shown = PAGE;               // how many cards are visible right now
 
   function load() {
     if (list) return Promise.resolve(list);
@@ -4671,12 +4679,17 @@ fetchFullGitHub();
   }
   function renderList() {
     const box = $('art-list');
-    if (!list) { box.innerHTML = '<div class="art-empty">Loading articles…</div>'; return; }
-    box.innerHTML = list.length ? list.map(cardHtml).join('') : '<div class="art-empty">No articles yet — the first one is coming soon.</div>';
+    const wrap = $('art-more-wrap');
+    if (!list) { box.innerHTML = '<div class="art-empty">Loading articles…</div>'; wrap.hidden = true; return; }
+    box.innerHTML = list.length ? list.slice(0, shown).map(cardHtml).join('') : '<div class="art-empty">No articles yet — the first one is coming soon.</div>';
+    const more = list.length > shown;
+    wrap.hidden = !more;
+    if (more) $('art-more-count').textContent = 'Showing ' + shown + ' of ' + list.length;
   }
 
   function showList() {
     current = '';
+    shown = PAGE;
     $('section-articles').classList.remove('reading');
     $('art-reader').hidden = true; $('art-list').hidden = false;
     document.title = 'Articles | Prahlad Singh';
@@ -4687,7 +4700,7 @@ fetchFullGitHub();
   async function showArticle(slug) {
     current = slug;
     $('section-articles').classList.add('reading');
-    $('art-list').hidden = true; $('art-reader').hidden = false;
+    $('art-list').hidden = true; $('art-more-wrap').hidden = true; $('art-reader').hidden = false;
     $('art-r-title').textContent = 'Loading…'; $('art-r-body').innerHTML = ''; $('art-r-meta').textContent = ''; $('art-r-tags').innerHTML = ''; $('art-r-cover').hidden = true;
     window.scrollTo(0, 0);
     let a = full[slug];
@@ -4754,6 +4767,7 @@ fetchFullGitHub();
     showList(); window.scrollTo(0, 0);
   }
   $('art-list').addEventListener('click', (e) => { const b = e.target.closest('.art-card'); if (b) open(b.dataset.slug); });
+  $('art-more').addEventListener('click', () => { shown += PAGE; renderList(); });
   $('art-back').addEventListener('click', close);
   $('art-back2').addEventListener('click', close);
   $('art-copy').addEventListener('click', () => {
