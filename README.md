@@ -114,3 +114,13 @@ npm i -g pm2 && pm2 startOrReload ecosystem.config.js && pm2 save && pm2 startup
 
 Delete a guestbook entry: `curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" https://prahladsingh.in/api/guestbook/<id>` (the id is in the notification email).
 Local testing: `cd server && npm i && node server.js`, then serve the site with a proxy for `/api`, or set `window.PORTFOLIO_API = 'http://127.0.0.1:4000/api'` before the main script and `ALLOWED_ORIGIN=http://localhost:8000` in `.env`.
+
+
+## ✍️ Articles (publishing)
+
+- **Write at `/write`** — sign in with an emailed 6-digit code (sent to `ADMIN_EMAIL`, valid 10 min, single use). Rich-text editor (Quill), cover image, inline images, tags, drafts, preview, publish/unpublish.
+- **Shown on the site** in the *Articles* section (`/articles`; each article has its own link `/articles/<slug>`), and 3 random titles appear above the live card on About.
+- **Storage:** `server/data/articles.json` + `server/data/uploads/` (images served from `/api/media/…`). Back these up; they are git-ignored.
+- **Deploy:** `cd server && npm install` (adds `sanitize-html`), add `ADMIN_EMAIL` to `.env`, add `client_max_body_size 8m;` to the `/api/` block (see `nginx-api.conf.example`), `pm2 reload`.
+- **Share links & previews:** `/articles/<slug>` is rendered by the Node server (`server.js` → "share pages"), which puts that article's title, excerpt and cover image into the page head so WhatsApp / LinkedIn / X show a proper preview. Old `/articles#<slug>` links keep working and are upgraded in the browser. **Requires the extra `location ^~ /articles/` block in nginx** (see `nginx-api.conf.example`). Set `SITE_URL` in `.env` if the domain ever changes. For best previews use a cover image under ~300 KB (WhatsApp skips big ones) — the editor already shrinks them.
+- After changing nginx: `sudo nginx -t && sudo systemctl reload nginx`. Test a link with LinkedIn's Post Inspector or `curl -s https://prahladsingh.in/articles/<slug> | grep og:`; WhatsApp caches previews, so a link shared before the fix may keep the old preview.

@@ -6,6 +6,8 @@
  *  - GET  /api/guestbook     entries            POST /api/guestbook   sign the guestbook
  *  - DELETE /api/guestbook/:id   (admin token)
  *  - POST /api/contact       sends the contact form to your Gmail
+ *  - GET  /api/articles[/:slug]   published articles (public)
+ *  - /api/admin/*            OTP login (code mailed to ADMIN_EMAIL) + article CRUD + image upload
  */
 require('dotenv').config();
 const path = require('path');
@@ -20,6 +22,7 @@ const GMAIL_APP_PASSWORD = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g
 const MAIL_TO = process.env.MAIL_TO || GMAIL_USER;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || MAIL_TO || GMAIL_USER || '').trim().toLowerCase();
 const SITE_URL = (process.env.SITE_URL || 'https://prahladsingh.in').replace(/\/+$/, '');
 
 const DATA_DIR = path.join(__dirname, 'data');
@@ -60,14 +63,16 @@ try { geoip = require('geoip-lite'); } catch (_) { console.warn('geoip-lite not 
 const app = express();
 app.set('trust proxy', 1); // behind nginx
 app.disable('x-powered-by');
-app.use(express.json({ limit: '10kb' }));
+const jsonSmall = express.json({ limit: '10kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/admin/articles') || req.path.startsWith('/api/admin/upload') ? next() : jsonSmall(req, res, next)));
 app.use(express.urlencoded({ extended: false, limit: '5kb' }));
 
 app.use((req, res, next) => {
   if (ALLOWED_ORIGIN) {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
   }
@@ -118,11 +123,11 @@ if (GMAIL_USER && GMAIL_APP_PASSWORD) {
   console.warn('GMAIL_USER / GMAIL_APP_PASSWORD not set - emails are disabled.');
 }
 
-async function sendMail({ subject, text, html, replyTo }) {
+async function sendMail({ subject, text, html, replyTo, to }) {
   if (!transporter) throw new Error('mail not configured');
   return transporter.sendMail({
     from: `"Portfolio" <${GMAIL_USER}>`,
-    to: MAIL_TO,
+    to: to || MAIL_TO,
     replyTo: replyTo || undefined,
     subject,
     text,
@@ -361,7 +366,7 @@ app.post('/api/likes/:slug', limit('like', 30, 60e3), (req, res) => {
 
 // ───────────────────────── section popularity + private stats page ─────────────────────────
 // Counts how often each section is opened (no IPs, no identifiers). Only you can read it, via /api/stats.
-const SECTION_IDS = ['about', 'skills', 'experience', 'projects', 'store', 'github', 'education', 'contact'];
+const SECTION_IDS = ['about', 'skills', 'experience', 'projects', 'store', 'github', 'articles', 'education', 'contact'];
 const istDay = (offsetDays = 0) => new Date(Date.now() + 19800000 - offsetDays * 864e5).toISOString().slice(0, 10);
 
 app.post('/api/sections/:id', limit('sec', 40, 60e3), (req, res) => {
@@ -450,6 +455,306 @@ app.post('/api/game/score', limit('game', 12, 60e3), (req, res) => {
   g.hist[score] += 1; g.plays += 1; if (score > g.best) g.best = score;
   saveSoon();
   res.json({ ok: true, plays: g.plays, best: g.best, beat });
+});
+
+
+// ───────────────────────── articles: OTP login + publishing ─────────────────────────
+// Only ADMIN_EMAIL can sign in. A 6-digit code is mailed to it; a correct code sets an httpOnly session cookie.
+// Articles live in data/articles.json, uploaded images in data/uploads/ (served from /api/media/<file>).
+const sanitizeHtml = require('sanitize-html');
+const ART_FILE = path.join(DATA_DIR, 'articles.json');
+const SESS_FILE = path.join(DATA_DIR, 'sessions.json');
+const UP_DIR = path.join(DATA_DIR, 'uploads');
+fs.mkdirSync(UP_DIR, { recursive: true });
+
+function readJson(file, fallback) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return fallback; } }
+function writeJson(file, data) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(data));
+  fs.renameSync(tmp, file);
+}
+let articles = readJson(ART_FILE, []);
+if (!Array.isArray(articles)) articles = [];
+let sessions = readJson(SESS_FILE, {});                         // sha256(token) -> expiry ms
+const sha = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
+const SESSION_MS = 7 * 864e5;
+function saveSessions() {
+  const now = Date.now();
+  for (const k of Object.keys(sessions)) if (sessions[k] < now) delete sessions[k];
+  try { writeJson(SESS_FILE, sessions); } catch (e) { console.error('sessions save failed', e.message); }
+}
+
+const getCookie = (req, name) => {
+  const m = String(req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(name + '='));
+  return m ? decodeURIComponent(m.slice(name.length + 1)) : '';
+};
+function isAuthed(req) {
+  const t = getCookie(req, 'ps_admin');
+  if (!t) return false;
+  const exp = sessions[sha(t)];
+  return !!exp && exp > Date.now();
+}
+function requireAdmin(req, res, next) {
+  if (!isAuthed(req)) return res.status(401).json({ ok: false, error: 'Please sign in.' });
+  if (req.method !== 'GET' && req.get('x-requested-with') !== 'ps') return res.status(403).json({ ok: false, error: 'Bad request.' });
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+}
+function setSessionCookie(req, res, token, maxAgeMs) {
+  const secure = req.secure || req.get('x-forwarded-proto') === 'https';
+  res.setHeader('Set-Cookie', `ps_admin=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(maxAgeMs / 1000)}${secure ? '; Secure' : ''}`);
+}
+
+// --- OTP ---
+let otp = null;   // { hash, exp, tries }  (one live code at a time, memory only)
+app.post('/api/admin/otp/request', limit('otpreq', 5, 15 * 60e3), async (req, res) => {
+  const email = clean((req.body || {}).email, 120).toLowerCase();
+  // Same answer whether or not the address is right, so nobody can probe which address is the owner's.
+  const reply = () => res.json({ ok: true, message: 'If that address is allowed, a code is on its way.' });
+  if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) return reply();
+  if (!transporter) return res.status(503).json({ ok: false, error: 'Mail is not configured on the server.' });
+  if (otp && otp.sentAt && Date.now() - otp.sentAt < 30e3) return reply();    // 30 s between mails
+  const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+  otp = { hash: sha('otp:' + code), exp: Date.now() + 10 * 60e3, tries: 0, sentAt: Date.now() };
+  try {
+    await sendMail({
+      to: ADMIN_EMAIL,
+      subject: `Your sign-in code: ${code}`,
+      text: `Your portfolio publishing code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`,
+      html: `<p>Your portfolio publishing code is</p><p style="font:700 28px/1.2 monospace;letter-spacing:6px">${code}</p><p style="color:#888">Expires in 10 minutes. If you did not ask for it, ignore this email.</p>`
+    });
+  } catch (e) {
+    otp = null;
+    console.error('otp mail failed:', e.message);
+    return res.status(502).json({ ok: false, error: 'Could not send the code right now.' });
+  }
+  reply();
+});
+
+app.post('/api/admin/otp/verify', limit('otpver', 10, 15 * 60e3), (req, res) => {
+  const code = clean((req.body || {}).code, 12).replace(/\D/g, '');
+  const bad = () => res.status(401).json({ ok: false, error: 'Wrong or expired code.' });
+  if (!otp || otp.exp < Date.now() || code.length !== 6) return bad();
+  otp.tries += 1;
+  if (otp.tries > 5) { otp = null; return bad(); }
+  const a = Buffer.from(sha('otp:' + code)), b = Buffer.from(otp.hash);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return bad();
+  otp = null;                                                    // single use
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions[sha(token)] = Date.now() + SESSION_MS;
+  saveSessions();
+  setSessionCookie(req, res, token, SESSION_MS);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/me', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json({ ok: true, authed: isAuthed(req) }); });
+app.post('/api/admin/logout', (req, res) => {
+  const t = getCookie(req, 'ps_admin');
+  if (t) { delete sessions[sha(t)]; saveSessions(); }
+  setSessionCookie(req, res, '', 0);
+  res.json({ ok: true });
+});
+
+// --- article helpers ---
+const SAFE_URL = /^(https?:\/\/|mailto:|\/api\/media\/)/i;
+const MEDIA_RE = /^\/api\/media\/[a-f0-9]{24}\.(jpg|png|webp|gif)$/;
+const cleanHtml = (html) => sanitizeHtml(String(html || ''), {
+  allowedTags: ['h2', 'h3', 'h4', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'blockquote', 'pre', 'code', 'ul', 'ol', 'li', 'a', 'img', 'sub', 'sup'],
+  allowedAttributes: {
+    a: ['href', 'title'], img: ['src', 'alt', 'width', 'height'],
+    pre: ['class'], p: ['class'], h2: ['class'], h3: ['class'], h4: ['class'], li: ['class'], blockquote: ['class']
+  },
+  allowedClasses: { '*': ['ql-syntax', 'ql-align-center', 'ql-align-right', 'ql-align-justify', 'ql-indent-1', 'ql-indent-2', 'ql-indent-3'] },
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowedSchemesByTag: { img: ['http', 'https'] },
+  transformTags: {
+    a: (tag, a) => ({ tagName: 'a', attribs: { href: a.href || '', title: a.title || '', target: '_blank', rel: 'noopener noreferrer nofollow' } }),
+    img: (tag, a) => ({ tagName: 'img', attribs: { src: a.src || '', alt: a.alt || '', loading: 'lazy' } })
+  },
+  exclusiveFilter: (f) => f.tag === 'img' && !(MEDIA_RE.test(f.attribs.src || '') || /^https:\/\//.test(f.attribs.src || ''))
+    || (f.tag === 'a' && !SAFE_URL.test(f.attribs.href || ''))
+});
+const textOf = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+const slugify = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'article';
+function uniqueSlug(base, selfId) {
+  let s = base, n = 2;
+  while (articles.some((a) => a.slug === s && a.id !== selfId)) s = `${base.slice(0, 54)}-${n++}`;
+  return s;
+}
+const summary = (a) => ({ id: a.id, slug: a.slug, title: a.title, excerpt: a.excerpt, cover: a.cover, tags: a.tags, status: a.status, createdAt: a.createdAt, updatedAt: a.updatedAt, publishedAt: a.publishedAt, readMins: a.readMins });
+function saveArticles() { writeJson(ART_FILE, articles); gcUploads(); }
+function gcUploads() {                                          // remove uploaded images no article uses (older than 1 h)
+  try {
+    const used = new Set();
+    for (const a of articles) {
+      const hay = (a.cover || '') + ' ' + (a.html || '');
+      for (const m of hay.matchAll(/\/api\/media\/([a-f0-9]{24}\.(?:jpg|png|webp|gif))/g)) used.add(m[1]);
+    }
+    for (const f of fs.readdirSync(UP_DIR)) {
+      if (used.has(f)) continue;
+      const st = fs.statSync(path.join(UP_DIR, f));
+      if (Date.now() - st.mtimeMs > 3600e3) fs.unlinkSync(path.join(UP_DIR, f));
+    }
+  } catch (e) { console.error('gc failed', e.message); }
+}
+
+// --- public ---
+app.get('/api/articles', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  const list = articles.filter((a) => a.status === 'published')
+    .sort((a, b) => b.publishedAt - a.publishedAt).map(summary);
+  res.json({ ok: true, articles: list });
+});
+app.get('/api/articles/:slug', (req, res) => {
+  const a = articles.find((x) => x.slug === req.params.slug && x.status === 'published');
+  if (!a) return res.status(404).json({ ok: false });
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  res.json({ ok: true, article: { ...summary(a), html: a.html } });
+});
+app.get('/api/media/:file', (req, res) => {
+  const f = String(req.params.file || '');
+  if (!/^[a-f0-9]{24}\.(jpg|png|webp|gif)$/.test(f)) return res.status(404).end();
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.sendFile(path.join(UP_DIR, f), (err) => { if (err && !res.headersSent) res.status(404).end(); });
+});
+
+// --- share pages: /articles/<slug> ---
+// Link previews (WhatsApp, LinkedIn, X, Slack...) do not run JavaScript, so each article needs real HTML whose <head>
+// carries its own title / description / image. nginx sends /articles/<slug> here (see nginx-api.conf.example);
+// we take the site's index.html and swap the head tags, then the normal page JS opens the article in the reader.
+const INDEX_FILE = path.join(__dirname, '..', 'index.html');
+let shell = { mtime: 0, html: '' };
+function siteShell() {
+  const st = fs.statSync(INDEX_FILE);
+  if (st.mtimeMs !== shell.mtime) shell = { mtime: st.mtimeMs, html: fs.readFileSync(INDEX_FILE, 'utf8') };
+  return shell.html;
+}
+const escAttr = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escText = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function setTag(html, attr, key, value) {                          // <meta property="og:title" content="..."> -> new content
+  const re = new RegExp(`(<meta\\s+${attr}="${key.replace(/[.:]/g, '\\$&')}"\\s+content=")[^"]*(")`, 'i');
+  return re.test(html) ? html.replace(re, (_m, a, b) => a + escAttr(value) + b) : html;
+}
+function dropTag(html, attr, key) {
+  return html.replace(new RegExp(`<meta\\s+${attr}="${key.replace(/[.:]/g, '\\$&')}"\\s+content="[^"]*">\\s*`, 'i'), '');
+}
+function renderArticlePage(a) {
+  const url = `${SITE_URL}/articles/${encodeURIComponent(a.slug)}`;
+  const title = `${a.title} | Prahlad Singh`;
+  const desc = a.excerpt || textOf(a.html).slice(0, 180);
+  const hasCover = MEDIA_RE.test(a.cover || '');
+  const image = hasCover ? SITE_URL + a.cover : `${SITE_URL}/Prahlad-og-image.jpg`;
+  let h = siteShell();
+  h = h.replace(/<title>[^<]*<\/title>/i, `<title>${escText(title)}</title>`);
+  h = setTag(h, 'name', 'title', title);
+  h = setTag(h, 'name', 'description', desc);
+  h = h.replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, (_m, x, y) => x + escAttr(url) + y);
+  h = setTag(h, 'property', 'og:type', 'article');
+  h = setTag(h, 'property', 'og:url', url);
+  h = setTag(h, 'property', 'og:title', a.title);
+  h = setTag(h, 'property', 'og:description', desc);
+  h = setTag(h, 'property', 'og:image', image);
+  h = setTag(h, 'property', 'og:image:secure_url', image);
+  h = setTag(h, 'property', 'og:image:alt', hasCover ? a.title : 'Prahlad Singh — Full-Stack Developer portfolio preview');
+  if (hasCover) { h = dropTag(h, 'property', 'og:image:width'); h = dropTag(h, 'property', 'og:image:height'); h = dropTag(h, 'property', 'og:image:type'); }
+  h = setTag(h, 'name', 'twitter:url', url);
+  h = setTag(h, 'name', 'twitter:title', a.title);
+  h = setTag(h, 'name', 'twitter:description', desc);
+  h = setTag(h, 'name', 'twitter:image', image);
+  h = setTag(h, 'name', 'twitter:image:alt', hasCover ? a.title : 'Prahlad Singh — Full-Stack Developer portfolio preview');
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: desc, image: [image],
+    datePublished: new Date(a.publishedAt || a.createdAt).toISOString(), dateModified: new Date(a.updatedAt || a.publishedAt).toISOString(),
+    mainEntityOfPage: url, keywords: (a.tags || []).join(', '),
+    author: { '@type': 'Person', name: 'Prahlad Singh', url: SITE_URL + '/' }
+  };
+  const extra = `<meta property="article:published_time" content="${escAttr(new Date(a.publishedAt || a.createdAt).toISOString())}">\n`
+    + `<meta property="article:author" content="Prahlad Singh">\n`
+    + (a.tags || []).map((t) => `<meta property="article:tag" content="${escAttr(t)}">\n`).join('')
+    + `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`;
+  h = h.replace('</head>', () => extra + '</head>');
+  return h;
+}
+function sendShell(res, html, status, cache) {
+  res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': cache });
+  res.send(html);
+}
+app.get('/articles/:slug', (req, res) => {
+  const slug = String(req.params.slug || '').toLowerCase();
+  const a = articles.find((x) => x.slug === slug && x.status === 'published');
+  try {
+    if (!a) {                                                    // unknown / unpublished: still load the site (it shows "not found"), but keep it out of search
+      const h = siteShell().replace(/<meta\s+name="robots"\s+content="[^"]*">/i, '<meta name="robots" content="noindex, nofollow">');
+      return sendShell(res, h, 404, 'no-cache');
+    }
+    sendShell(res, renderArticlePage(a), 200, 'public, max-age=60');
+  } catch (e) {
+    console.error('article page failed', e.message);
+    res.status(500).type('text').send('Could not load this page.');
+  }
+});
+app.get('/articles/', (_req, res) => res.redirect(301, '/articles'));
+
+// --- admin ---
+app.get('/api/admin/articles', requireAdmin, (_req, res) => {
+  res.json({ ok: true, articles: [...articles].sort((a, b) => b.updatedAt - a.updatedAt).map(summary) });
+});
+app.get('/api/admin/articles/:id', requireAdmin, (req, res) => {
+  const a = articles.find((x) => x.id === req.params.id);
+  if (!a) return res.status(404).json({ ok: false });
+  res.json({ ok: true, article: a });
+});
+app.post('/api/admin/articles', requireAdmin, express.json({ limit: '2mb' }), (req, res) => {
+  const b = req.body || {};
+  const title = clean(b.title, 140);
+  const html = cleanHtml(b.html);
+  const status = b.status === 'published' ? 'published' : 'draft';
+  const cover = MEDIA_RE.test(String(b.cover || '')) ? String(b.cover) : '';
+  if (!title) return res.status(400).json({ ok: false, error: 'Add a title first.' });
+  if (status === 'published' && textOf(html).length < 20) return res.status(400).json({ ok: false, error: 'Write something before publishing.' });
+  const tags = (Array.isArray(b.tags) ? b.tags : String(b.tags || '').split(','))
+    .map((t) => clean(t, 24).toLowerCase().replace(/[^a-z0-9 +#.-]/g, '').trim()).filter(Boolean).slice(0, 5);
+  const plain = textOf(html);
+  const excerpt = clean(b.excerpt, 220) || (plain.length > 180 ? plain.slice(0, 177).trimEnd() + '…' : plain);
+  const readMins = Math.max(1, Math.round(plain.split(' ').filter(Boolean).length / 200));
+  const now = Date.now();
+  let a = b.id ? articles.find((x) => x.id === String(b.id)) : null;
+  if (b.id && !a) return res.status(404).json({ ok: false, error: 'Article not found.' });
+  if (!a) {
+    if (articles.length >= 500) return res.status(400).json({ ok: false, error: 'Too many articles.' });
+    a = { id: crypto.randomBytes(8).toString('hex'), slug: '', createdAt: now, publishedAt: 0 };
+    articles.push(a);
+  }
+  if (!a.slug || a.status !== 'published') a.slug = uniqueSlug(slugify(title), a.id);   // link stays stable once live
+  Object.assign(a, { title, excerpt, cover, tags, html, readMins, status, updatedAt: now });
+  if (status === 'published' && !a.publishedAt) a.publishedAt = now;
+  if (status === 'draft') a.publishedAt = a.publishedAt || 0;
+  try { saveArticles(); } catch (e) { console.error('article save failed', e.message); return res.status(500).json({ ok: false, error: 'Could not save.' }); }
+  res.json({ ok: true, article: a });
+});
+app.delete('/api/admin/articles/:id', requireAdmin, (req, res) => {
+  const i = articles.findIndex((x) => x.id === req.params.id);
+  if (i < 0) return res.status(404).json({ ok: false });
+  articles.splice(i, 1);
+  saveArticles();
+  res.json({ ok: true });
+});
+const IMG_TYPES = { 'image/jpeg': ['jpg', (b) => b[0] === 0xff && b[1] === 0xd8], 'image/png': ['png', (b) => b.slice(1, 4).toString() === 'PNG'],
+  'image/webp': ['webp', (b) => b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP'], 'image/gif': ['gif', (b) => b.slice(0, 3).toString() === 'GIF'] };
+app.post('/api/admin/upload', requireAdmin, express.raw({ type: Object.keys(IMG_TYPES), limit: '6mb' }), (req, res) => {
+  const t = String(req.get('content-type') || '').split(';')[0].trim();
+  const def = IMG_TYPES[t];
+  const buf = req.body;
+  if (!def || !Buffer.isBuffer(buf) || buf.length < 100 || !def[1](buf)) return res.status(400).json({ ok: false, error: 'Use a JPG, PNG, WebP or GIF image (max 6 MB).' });
+  const name = crypto.randomBytes(12).toString('hex') + '.' + def[0];
+  fs.writeFileSync(path.join(UP_DIR, name), buf);
+  res.json({ ok: true, url: '/api/media/' + name });
+});
+setInterval(gcUploads, 6 * 3600e3).unref();
+app.use((err, _req, res, next) => {                              // body-parser errors (too large, bad JSON) -> clean JSON
+  if (err && (err.type === 'entity.too.large' || err.status === 413)) return res.status(413).json({ ok: false, error: 'That is too large.' });
+  if (err && err.type === 'entity.parse.failed') return res.status(400).json({ ok: false, error: 'Bad request.' });
+  next(err);
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, online: onlineCount(), mail: !!transporter }));

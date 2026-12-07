@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Write · Prahlad Singh</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#080c17;--panel:#0e1526;--panel2:#131c33;--text:#e9ecf6;--muted:#8891ab;--accent:#f2a93b;--signal:#3ee6a8;--danger:#ff6b6b;--line:rgba(233,236,246,.1);--line2:rgba(233,236,246,.18)}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:22px 18px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font-weight:800;letter-spacing:-.3px}.brand em{font-style:normal;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel2);padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#14100a}.btn.primary:hover{filter:brightness(1.08);color:#14100a}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+h1{font-size:22px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+label{display:block;font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:700;margin:16px 0 6px;text-transform:uppercase}
+input[type=email],input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+.otp{letter-spacing:10px;font-size:26px;text-align:center;font-weight:700}
+.msg{min-height:20px;font-size:13px;margin-top:10px;color:var(--muted)}.msg.err{color:var(--danger)}.msg.ok{color:var(--signal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.login{max-width:420px;margin:12vh auto 0}
+/* list */
+.item{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px}
+.item img,.item .ph{width:84px;height:56px;border-radius:8px;object-fit:cover;background:var(--panel2);flex-shrink:0}
+.item .t{font-weight:700;line-height:1.3}.item .m{font-size:12px;color:var(--muted)}
+.item .grow{flex:1;min-width:0}.item .grow .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.badge.live{color:var(--signal);border-color:rgba(62,230,168,.4)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+/* editor */
+.cover{position:relative;border:2px dashed var(--line2);border-radius:14px;aspect-ratio:16/7;display:grid;place-items:center;text-align:center;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--panel)}
+.cover:hover,.cover.drag{border-color:var(--accent);color:var(--accent)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .x{position:absolute;top:10px;right:10px;z-index:2}
+.title{font-size:clamp(26px,4.4vw,38px);font-weight:800;letter-spacing:-.8px;line-height:1.15;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;margin-top:14px}
+.title:focus{border-color:var(--accent)}
+.bar{position:sticky;bottom:0;z-index:20;margin:22px -18px 0;padding:12px 18px;background:rgba(8,12,23,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .stat{margin-left:auto;font-size:12px;color:var(--muted)}
+/* quill dark skin */
+.ql-toolbar.ql-snow{background:var(--panel2);border:1px solid var(--line2)!important;border-radius:12px 12px 0 0;position:sticky;top:0;z-index:15}
+.ql-container.ql-snow{border:1px solid var(--line2)!important;border-top:0!important;border-radius:0 0 12px 12px;background:var(--panel);font-size:17px}
+.ql-editor{min-height:420px;line-height:1.75;padding:20px}
+.ql-editor.ql-blank::before{color:var(--muted)!important;font-style:normal}
+.ql-snow .ql-stroke{stroke:#cfd6ec}.ql-snow .ql-fill{fill:#cfd6ec}.ql-snow .ql-picker{color:#cfd6ec}
+.ql-snow .ql-picker-options{background:var(--panel2);border-color:var(--line2)!important}
+.ql-snow.ql-toolbar button:hover .ql-stroke,.ql-snow.ql-toolbar button.ql-active .ql-stroke{stroke:var(--accent)}
+.ql-snow.ql-toolbar button:hover .ql-fill,.ql-snow.ql-toolbar button.ql-active .ql-fill{fill:var(--accent)}
+.ql-snow.ql-toolbar .ql-picker-label:hover,.ql-snow.ql-toolbar .ql-picker-item:hover,.ql-snow.ql-toolbar .ql-picker-label.ql-active{color:var(--accent)}
+.ql-editor img{max-width:100%;border-radius:10px}
+.ql-editor blockquote{border-left:3px solid var(--accent);color:var(--muted);margin:14px 0;padding-left:14px}
+.ql-editor pre.ql-syntax{background:#05080f;color:#e9ecf6;border-radius:10px;padding:14px;overflow:auto}
+.ql-editor a{color:var(--accent)}
+.ql-snow .ql-tooltip{background:var(--panel2);color:var(--text);border-color:var(--line2);box-shadow:none;z-index:30}
+.ql-snow .ql-tooltip input[type=text]{background:var(--bg);color:var(--text);border-color:var(--line2)}
+/* preview */
+.pv{position:fixed;inset:0;background:rgba(5,8,15,.82);z-index:50;overflow:auto;padding:28px 14px}
+.pv[hidden]{display:none}
+.pv .sheet{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:26px}
+.pv h1.pt{font-size:clamp(26px,4.4vw,40px);letter-spacing:-.8px;line-height:1.15;margin:0 0 14px}
+.pv .pc{width:100%;border-radius:12px;margin-bottom:18px}
+.pv .body{font-size:17px;line-height:1.8}.pv .body img{max-width:100%;border-radius:10px}
+.pv .body blockquote{border-left:3px solid var(--accent);color:var(--muted);margin:14px 0;padding-left:14px}
+.pv .body pre{background:#05080f;border-radius:10px;padding:14px;overflow:auto}.pv .body a{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:560px){.item img,.item .ph{width:64px;height:48px}.item{flex-wrap:wrap}.ql-editor{min-height:320px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── LOGIN ── -->
+  <div id="v-login" class="login" hidden>
+    <div class="card">
+      <div class="brand" style="margin-bottom:14px">prahlad<em>.write</em></div>
+      <h1>Sign in</h1>
+      <p class="sub" id="login-sub">Enter your email and we will send you a 6-digit code.</p>
+      <form id="f-email" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="username" placeholder="you@example.com">
+        <div class="row" style="margin-top:16px"><button class="btn primary" id="b-send" type="submit">Send code</button></div>
+      </form>
+      <form id="f-code" hidden>
+        <label for="code">6-digit code</label>
+        <input id="code" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary" id="b-verify" type="submit">Verify &amp; sign in</button>
+          <button class="btn" id="b-back" type="button">Use another email</button>
+        </div>
+      </form>
+      <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ── LIST ── -->
+  <div id="v-list" hidden>
+    <div class="top">
+      <div class="brand">prahlad<em>.write</em></div>
+      <div class="row">
+        <a class="btn" href="/articles" target="_blank" rel="noopener">View site</a>
+        <button class="btn" id="b-logout" type="button">Sign out</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h1 style="margin:0">Your articles</h1>
+      <button class="btn primary" id="b-new" type="button">+ New article</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <!-- ── EDITOR ── -->
+  <div id="v-edit" hidden>
+    <div class="top">
+      <button class="btn" id="b-back-list" type="button">← All articles</button>
+      <span class="badge" id="e-badge">DRAFT</span>
+    </div>
+
+    <div class="cover" id="cover" role="button" tabindex="0" aria-label="Add a cover image">
+      <div id="cover-empty"><b>Add a cover image</b><br><small>Click or drop an image · JPG, PNG, WebP · wide images look best</small></div>
+      <img id="cover-img" alt="" hidden>
+      <button class="btn danger x" id="cover-x" type="button" hidden>Remove</button>
+    </div>
+    <input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+
+    <input id="title" class="title" type="text" maxlength="140" placeholder="Article title" autocomplete="off">
+
+    <label for="excerpt">Short summary <span style="text-transform:none;letter-spacing:0;font-weight:400">(shown on cards — optional, auto-made from the text if empty)</span></label>
+    <textarea id="excerpt" rows="2" maxlength="220"></textarea>
+
+    <label for="tags">Tags <span style="text-transform:none;letter-spacing:0;font-weight:400">(comma separated, up to 5)</span></label>
+    <input id="tags" type="text" maxlength="100" placeholder="react, node, devops">
+
+    <label style="margin-bottom:10px">Article</label>
+    <div id="editor"></div>
+    <input id="img-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+
+    <div class="bar">
+      <button class="btn" id="b-save" type="button">Save draft</button>
+      <button class="btn primary" id="b-publish" type="button">Publish</button>
+      <button class="btn" id="b-unpublish" type="button" hidden>Unpublish</button>
+      <button class="btn" id="b-preview" type="button">Preview</button>
+      <a class="btn" id="b-open" href="#" target="_blank" rel="noopener" hidden>Open live ↗</a>
+      <span class="stat" id="e-stat"></span>
+    </div>
+  </div>
+</div>
+
+<div class="pv" id="pv" hidden>
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="badge">PREVIEW</span><button class="btn" id="pv-close" type="button">Close</button></div>
+    <img class="pc" id="pv-cover" alt="" hidden>
+    <h1 class="pt" id="pv-title"></h1>
+    <div class="body" id="pv-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const API = '/api';
+  const views = ['v-login', 'v-list', 'v-edit'];
+  const show = (id) => views.forEach((v) => { $(v).hidden = v !== id; });
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({ 'X-Requested-With': 'ps' }, opts.headers || {});
+    let body = opts.body;
+    if (body && typeof body === 'object' && !(body instanceof Blob)) { body = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
+    const r = await fetch(API + path, { method: opts.method || 'GET', headers, body, credentials: 'same-origin', cache: 'no-store' });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401 && path !== '/admin/otp/verify') { show('v-login'); throw new Error('Please sign in again.'); }
+    if (!r.ok || j.ok === false) throw new Error(j.error || 'Something went wrong (' + r.status + ').');
+    return j;
+  }
+  let toastT;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
+  const say = (id, t, cls) => { const el = $(id); el.textContent = t || ''; el.className = 'msg' + (cls ? ' ' + cls : ''); };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (t) => t ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+  // ───── login ─────
+  let pendingEmail = '';
+  $('f-email').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('b-send'); btn.disabled = true; say('login-msg', 'Sending…');
+    try {
+      pendingEmail = $('email').value.trim();
+      await api('/admin/otp/request', { method: 'POST', body: { email: pendingEmail } });
+      $('f-email').hidden = true; $('f-code').hidden = false;
+      $('login-sub').textContent = 'If that address is allowed, a code is on its way. It expires in 10 minutes.';
+      say('login-msg', '');
+      $('code').focus();
+    } catch (err) { say('login-msg', err.message, 'err'); }
+    btn.disabled = false;
+  });
+  $('f-code').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('b-verify'); btn.disabled = true; say('login-msg', 'Checking…');
+    try {
+      await api('/admin/otp/verify', { method: 'POST', body: { code: $('code').value } });
+      $('code').value = ''; say('login-msg', '');
+      await openList();
+    } catch (err) { say('login-msg', err.message, 'err'); }
+    btn.disabled = false;
+  });
+  $('b-back').addEventListener('click', () => {
+    $('f-code').hidden = true; $('f-email').hidden = false; say('login-msg', '');
+    $('login-sub').textContent = 'Enter your email and we will send you a 6-digit code.';
+  });
+  $('code').addEventListener('input', () => { $('code').value = $('code').value.replace(/\D/g, '').slice(0, 6); });
+  $('b-logout').addEventListener('click', async () => { try { await api('/admin/logout', { method: 'POST' }); } catch (e) {} show('v-login'); });
+
+  // ───── list ─────
+  async function openList() {
+    show('v-list');
+    const box = $('list'); box.innerHTML = '<div class="empty">Loading…</div>';
+    try {
+      const j = await api('/admin/articles');
+      if (!j.articles.length) { box.innerHTML = '<div class="empty">No articles yet. Write your first one.</div>'; return; }
+      box.innerHTML = j.articles.map((a) => `
+        <div class="item" data-id="${esc(a.id)}">
+          ${a.cover ? `<img src="${esc(a.cover)}" alt="">` : '<div class="ph"></div>'}
+          <div class="grow">
+            <div class="t">${esc(a.title)}</div>
+            <div class="m">${a.status === 'published' ? 'Published ' + fmt(a.publishedAt) : 'Edited ' + fmt(a.updatedAt)} · ${a.readMins} min read</div>
+          </div>
+          <span class="badge ${a.status === 'published' ? 'live' : ''}">${a.status === 'published' ? 'LIVE' : 'DRAFT'}</span>
+          <button class="btn" data-act="edit" type="button">Edit</button>
+          <button class="btn danger" data-act="del" type="button">Delete</button>
+        </div>`).join('');
+    } catch (err) { box.innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+  }
+  $('list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.closest('.item').dataset.id;
+    if (b.dataset.act === 'edit') return openEditor(id);
+    if (b.dataset.act === 'del') {
+      if (!confirm('Delete this article for good?')) return;
+      try { await api('/admin/articles/' + id, { method: 'DELETE' }); toast('Deleted'); openList(); } catch (err) { toast(err.message); }
+    }
+  });
+  $('b-new').addEventListener('click', () => openEditor(null));
+
+  // ───── editor ─────
+  let quill = null, cur = null, dirty = false;
+  const state = { id: null, cover: '', status: 'draft', slug: '' };
+
+  function compress(file, maxW, q) {
+    return new Promise((resolve, reject) => {
+      if (file.type === 'image/gif') return resolve(file);                 // keep animation
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const w = Math.min(maxW, img.naturalWidth), h = Math.round(img.naturalHeight * (w / img.naturalWidth));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const type = file.type === 'image/png' && file.size < 400e3 ? 'image/png' : 'image/jpeg';
+        c.toBlob((b) => b ? resolve(b) : reject(new Error('Could not read that image.')), type, q);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image.')); };
+      img.src = url;
+    });
+  }
+  async function uploadImage(file, maxW) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error('Use a JPG, PNG, WebP or GIF image.');
+    const blob = await compress(file, maxW, 0.86);
+    if (blob.size > 5.5e6) throw new Error('That image is too large (max ~5 MB).');
+    const j = await api('/admin/upload', { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } });
+    return j.url;
+  }
+
+  function ensureQuill() {
+    if (quill) return;
+    if (!window.Quill) { toast('Editor failed to load. Check your connection and reload.'); return; }
+    quill = new Quill('#editor', {
+      theme: 'snow', placeholder: 'Tell your story…',
+      modules: {
+        toolbar: {
+          container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline', 'strike'], [{ list: 'ordered' }, { list: 'bullet' }],
+            ['blockquote', 'code-block'], ['link', 'image'], [{ align: [] }], ['clean']],
+          handlers: { image: () => $('img-file').click() }
+        },
+        clipboard: { matchVisual: false }
+      }
+    });
+    // pasted/dropped inline images are base64 and would bloat the article: drop them and point to the image button
+    quill.clipboard.addMatcher('IMG', (node, delta) => {
+      if (/^data:/i.test(node.getAttribute('src') || '')) { toast('Use the image button to add pictures.'); return new (Quill.import('delta'))(); }
+      return delta;
+    });
+    quill.on('text-change', () => { dirty = true; stat(); });
+  }
+  $('img-file').addEventListener('change', async () => {
+    const f = $('img-file').files[0]; $('img-file').value = ''; if (!f) return;
+    toast('Uploading image…');
+    try {
+      const url = await uploadImage(f, 1600);
+      const r = quill.getSelection(true) || { index: quill.getLength() };
+      quill.insertEmbed(r.index, 'image', url, 'user');
+      quill.setSelection(r.index + 1, 0);
+      toast('Image added');
+    } catch (err) { toast(err.message); }
+  });
+
+  function stat() {
+    if (!quill) return;
+    const words = (quill.getText().trim().match(/\S+/g) || []).length;
+    $('e-stat').textContent = words + ' words · ' + Math.max(1, Math.round(words / 200)) + ' min read' + (dirty ? ' · unsaved' : '');
+  }
+  function setCover(url) {
+    state.cover = url || '';
+    $('cover-img').hidden = !url; $('cover-x').hidden = !url; $('cover-empty').hidden = !!url;
+    if (url) $('cover-img').src = url;
+  }
+  function paintStatus() {
+    const live = state.status === 'published';
+    $('e-badge').textContent = live ? 'LIVE' : 'DRAFT'; $('e-badge').className = 'badge' + (live ? ' live' : '');
+    $('b-publish').textContent = live ? 'Update' : 'Publish';
+    $('b-unpublish').hidden = !live; $('b-open').hidden = !live;
+    if (live) $('b-open').href = '/articles/' + state.slug;
+  }
+  async function openEditor(id) {
+    show('v-edit'); ensureQuill();
+    state.id = null; state.status = 'draft'; state.slug = '';
+    $('title').value = ''; $('excerpt').value = ''; $('tags').value = ''; setCover('');
+    if (quill) quill.setText('');
+    if (id) {
+      try {
+        const j = await api('/admin/articles/' + id); const a = j.article;
+        state.id = a.id; state.status = a.status; state.slug = a.slug;
+        $('title').value = a.title; $('excerpt').value = a.excerpt || ''; $('tags').value = (a.tags || []).join(', ');
+        setCover(a.cover);
+        if (quill) quill.clipboard.dangerouslyPasteHTML(0, a.html || '', 'silent');
+      } catch (err) { toast(err.message); return openList(); }
+    }
+    dirty = false; paintStatus(); stat(); window.scrollTo(0, 0);
+  }
+
+  // cover upload
+  const cover = $('cover');
+  const pickCover = () => $('cover-file').click();
+  cover.addEventListener('click', (e) => { if (e.target.id !== 'cover-x') pickCover(); });
+  cover.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCover(); } });
+  ['dragenter', 'dragover'].forEach((ev) => cover.addEventListener(ev, (e) => { e.preventDefault(); cover.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach((ev) => cover.addEventListener(ev, (e) => { e.preventDefault(); cover.classList.remove('drag'); }));
+  cover.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) doCover(f); });
+  $('cover-file').addEventListener('change', () => { const f = $('cover-file').files[0]; $('cover-file').value = ''; if (f) doCover(f); });
+  $('cover-x').addEventListener('click', (e) => { e.stopPropagation(); setCover(''); dirty = true; stat(); });
+  async function doCover(f) {
+    toast('Uploading cover…');
+    try { setCover(await uploadImage(f, 1800)); dirty = true; stat(); toast('Cover added'); } catch (err) { toast(err.message); }
+  }
+  ['title', 'excerpt', 'tags'].forEach((id) => $(id).addEventListener('input', () => { dirty = true; stat(); }));
+
+  async function save(status) {
+    const title = $('title').value.trim();
+    if (!title) { toast('Add a title first.'); $('title').focus(); return; }
+    const btns = ['b-save', 'b-publish', 'b-unpublish'].map($);
+    btns.forEach((b) => { b.disabled = true; });
+    try {
+      const html = quill.root.innerHTML === '<p><br></p>' ? '' : quill.root.innerHTML;
+      const j = await api('/admin/articles', { method: 'POST', body: {
+        id: state.id, title, excerpt: $('excerpt').value, tags: $('tags').value, cover: state.cover, html, status
+      } });
+      state.id = j.article.id; state.status = j.article.status; state.slug = j.article.slug;
+      dirty = false; paintStatus(); stat();
+      toast(status === 'published' ? (j.article.publishedAt === j.article.updatedAt ? 'Published 🎉' : 'Updated') : 'Saved');
+    } catch (err) { toast(err.message); }
+    btns.forEach((b) => { b.disabled = false; });
+  }
+  $('b-save').addEventListener('click', () => save(state.status === 'published' ? 'published' : 'draft'));
+  $('b-publish').addEventListener('click', () => save('published'));
+  $('b-unpublish').addEventListener('click', () => { if (confirm('Take this article offline? It becomes a draft.')) save('draft'); });
+  $('b-back-list').addEventListener('click', () => { if (dirty && !confirm('You have unsaved changes. Leave anyway?')) return; dirty = false; openList(); });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !$('v-edit').hidden) { e.preventDefault(); $('b-save').click(); }
+  });
+  window.addEventListener('beforeunload', (e) => { if (dirty && !$('v-edit').hidden) { e.preventDefault(); e.returnValue = ''; } });
+
+  // preview
+  $('b-preview').addEventListener('click', () => {
+    $('pv-title').textContent = $('title').value || 'Untitled';
+    $('pv-cover').hidden = !state.cover; if (state.cover) $('pv-cover').src = state.cover;
+    $('pv-body').innerHTML = quill.root.innerHTML;     // our own editor output, only shown to the signed-in owner
+    $('pv').hidden = false;
+  });
+  $('pv-close').addEventListener('click', () => { $('pv').hidden = true; });
+  $('pv').addEventListener('click', (e) => { if (e.target === $('pv')) $('pv').hidden = true; });
+
+  // ───── boot ─────
+  api('/admin/me').then((j) => (j.authed ? openList() : show('v-login'))).catch(() => show('v-login'));
+})();
+</script>
+</body>
+</html>

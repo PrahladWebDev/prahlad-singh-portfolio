@@ -409,6 +409,56 @@ overflow: hidden;
 }
 .sec-sub { font-size: 14px; color: var(--muted); margin-bottom: 48px; font-family: var(--mono); }
 
+
+/* ── ARTICLES ── */
+.art-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.art-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: inherit; font: inherit; transition: transform .25s, border-color .25s; }
+.art-card:hover, .art-card:focus-visible { transform: translateY(-4px); border-color: var(--accent); outline: none; }
+.art-card .ac-cover { aspect-ratio: 16 / 8; width: 100%; object-fit: cover; display: block; background: var(--panel-2); }
+.art-card .ac-ph { aspect-ratio: 16 / 8; display: grid; place-items: center; font-family: var(--display); font-size: 44px; font-weight: 800; color: var(--accent); background: linear-gradient(135deg, var(--panel-2), var(--raised, var(--panel-2))); }
+.art-card .ac-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.art-card .ac-title { font-family: var(--display); font-size: 19px; font-weight: 800; letter-spacing: -.3px; line-height: 1.25; color: var(--text); }
+.art-card .ac-ex { font-size: 13px; line-height: 1.65; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.art-meta { font-family: var(--mono); font-size: 10px; letter-spacing: .6px; color: var(--faint); text-transform: uppercase; }
+.art-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.art-tags span { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--muted); }
+.art-empty { grid-column: 1 / -1; border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 38px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+.art-reader { max-width: 760px; }
+#section-articles.reading > .eyebrow, #section-articles.reading > .sec-title, #section-articles.reading > .sec-sub { display: none; }
+.art-back { margin-bottom: 22px; }
+.art-cover { width: 100%; border-radius: var(--radius); margin-bottom: 22px; display: block; border: 1px solid var(--line); }
+.art-r-title { font-family: var(--display); font-size: clamp(28px, 4.6vw, 44px); font-weight: 800; letter-spacing: -1px; line-height: 1.12; color: var(--text); margin: 8px 0 14px; }
+.art-body { font-size: 16.5px; line-height: 1.85; color: var(--text); margin-top: 22px; overflow-wrap: anywhere; }
+.art-body h2 { font-family: var(--display); font-size: 26px; letter-spacing: -.5px; margin: 34px 0 10px; }
+.art-body h3 { font-family: var(--display); font-size: 21px; margin: 26px 0 8px; }
+.art-body p { margin: 0 0 16px; }
+.art-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.art-body img { max-width: 100%; height: auto; border-radius: var(--radius); margin: 8px 0 18px; display: block; }
+.art-body ul, .art-body ol { margin: 0 0 16px; padding-left: 26px; }
+.art-body li { margin: 4px 0; }
+.art-body blockquote { margin: 18px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); color: var(--muted); }
+.art-body pre { background: #05080f; color: #e9ecf6; border-radius: var(--radius); padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.7; margin: 0 0 18px; }
+.art-body code { font-family: 'JetBrains Mono', monospace; font-size: .92em; }
+.art-body .ql-align-center { text-align: center; } .art-body .ql-align-right { text-align: right; } .art-body .ql-align-justify { text-align: justify; }
+.art-r-foot { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); }
+.art-teaser { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 16px 18px 8px; margin-bottom: 22px; }
+.art-teaser[hidden] { display: none; }
+.at-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.at-eyebrow { font-family: var(--mono); font-size: 9.5px; letter-spacing: 2.5px; color: var(--accent); }
+.at-all { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--muted); text-decoration: none; }
+.at-all:hover { color: var(--accent); }
+.at-item { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px dashed var(--line); padding: 11px 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
+.at-item:first-child { border-top: 0; }
+.at-item .at-t { flex: 1; font-weight: 600; font-size: 14px; line-height: 1.4; }
+.at-item .at-m { font-family: var(--mono); font-size: 10px; color: var(--faint); white-space: nowrap; }
+.at-item .at-go { color: var(--accent); transition: transform .2s; }
+.at-item:hover .at-t { color: var(--accent); } .at-item:hover .at-go { transform: translateX(3px); }
+@media (max-width: 900px) { .art-grid { grid-template-columns: 1fr; } .at-item .at-m { display: none; } }
+html[lang] .art-card, html[lang] .art-teaser { border: 3px solid var(--ink); background: var(--card); box-shadow: var(--shadow); }
+html[lang] .art-card:hover { transform: translate(-3px,-5px) rotate(-.4deg); box-shadow: var(--shadow-lg); }
+html[lang] .art-cover { border: 3px solid var(--ink); }
+html[lang] .art-body pre { border: 2px solid var(--ink); }
+
 /* ── ABOUT ── */
 .about-hero { display: grid; grid-template-columns: 1fr; gap: 22px; margin-bottom: 36px; align-items: start; }
 
@@ -1912,11 +1962,15 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
         <span class="nav-icon"><svg class="toon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8v8M8.5 6c5.5 0 6.5 2 6.5 5.5" fill="none" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6.5" cy="5.5" r="3" style="fill:var(--lilac)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6.5" cy="18.5" r="3" style="fill:var(--pink)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17.5" cy="12.5" r="3" style="fill:var(--butter)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
         <span class="nav-label">GitHub</span><span class="nav-tag">repos</span>
       </div>
-      <div class="nav-item" id="nav-education" style="--ni:6" onclick="go('education',this)">
+      <div class="nav-item" id="nav-articles" style="--ni:6" onclick="go('articles',this)">
+        <span class="nav-icon"><svg class="toon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8.6l4.4 4.4V20a1.4 1.4 0 0 1-1.4 1.4H6A1.4 1.4 0 0 1 4.6 20V4.2A1.4 1.4 0 0 1 6 2.8z" style="fill:var(--butter)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.6 2.8v4.4H19" fill="none" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.2 12h7.4M8.2 16h5" fill="none" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        <span class="nav-label">Articles</span><span class="nav-tag">read</span>
+      </div>
+      <div class="nav-item" id="nav-education" style="--ni:7" onclick="go('education',this)">
         <span class="nav-icon"><svg class="toon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12v4.5c0 1.7 2.7 3 6 3s6-1.3 6-3V12" style="fill:var(--sky)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1.8 9L12 4l10.2 5L12 14z" style="fill:var(--lilac)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 9.8v5" fill="none" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="16.3" r="1.5" style="fill:var(--butter)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
         <span class="nav-label">Education</span><span class="nav-tag">edu</span>
       </div>
-      <div class="nav-item" id="nav-contact" style="--ni:7" onclick="go('contact',this)">
+      <div class="nav-item" id="nav-contact" style="--ni:8" onclick="go('contact',this)">
         <span class="nav-icon"><svg class="toon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3.2" style="fill:var(--pink)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M3.5 7.8L12 13.5l8.5-5.7" fill="none" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
         <span class="nav-label">Contact</span><span class="nav-tag">reach</span>
       </div>
@@ -1987,6 +2041,11 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
         <a class="btn primary" href="/resume"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="rb-txt">RESUME<small class="rdate" data-resume-date></small></span></a>
         <button class="btn wave-btn" id="wave-btn" type="button" aria-label="Wave hello"><span class="wave-hand" aria-hidden="true">👋</span>Wave<span class="wave-n" id="wave-n" aria-live="polite"></span></button>
         <button class="btn" type="button" onclick="go('contact', document.getElementById('nav-contact'))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>Hire me</button>
+      </div>
+
+      <div class="art-teaser reveal" id="art-teaser" hidden>
+        <div class="at-head"><span class="at-eyebrow">FROM THE JOURNAL</span><a class="at-all" href="/articles" onclick="go('articles', document.getElementById('nav-articles'));return false;">All articles →</a></div>
+        <div class="at-list" id="at-list"></div>
       </div>
 
       <div class="about-hero reveal">
@@ -2312,9 +2371,31 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
       </div>
     </section>
 
+    <!-- ── ARTICLES ── -->
+    <section id="section-articles" class="section">
+      <div class="eyebrow">07 — ARTICLES</div>
+      <h2 class="sec-title">Notes &amp;<br><em>Articles.</em></h2>
+      <p class="sec-sub">Things I learned while building — written down so I do not forget them</p>
+
+      <div id="art-list" class="art-grid" aria-live="polite"></div>
+
+      <article id="art-reader" class="art-reader" hidden>
+        <button type="button" class="btn art-back" id="art-back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All articles</button>
+        <img class="art-cover" id="art-r-cover" alt="" hidden>
+        <div class="art-r-meta" id="art-r-meta"></div>
+        <h1 class="art-r-title" id="art-r-title"></h1>
+        <div class="art-tags" id="art-r-tags"></div>
+        <div class="art-body" id="art-r-body"></div>
+        <div class="art-r-foot">
+          <button type="button" class="btn" id="art-copy"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.43"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg><span>COPY LINK</span></button>
+          <button type="button" class="btn" id="art-back2">← MORE ARTICLES</button>
+        </div>
+      </article>
+    </section>
+
     <!-- ── EDUCATION ── -->
     <section id="section-education" class="section">
-      <div class="eyebrow">07 — EDUCATION</div>
+      <div class="eyebrow">08 — EDUCATION</div>
       <h2 class="sec-title">Where I<br><em>Studied.</em></h2>
       <p class="sec-sub">Academic foundation that fed the curiosity</p>
 
@@ -2348,7 +2429,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
 
     <!-- ── CONTACT ── -->
     <section id="section-contact" class="section">
-      <div class="eyebrow">08 — CONTACT</div>
+      <div class="eyebrow">09 — CONTACT</div>
       <h2 class="sec-title">Let's<br><em>Connect.</em></h2>
       <p class="sec-sub">Open to new opportunities — let's build something together</p>
 
@@ -3073,14 +3154,14 @@ renderFeaturedHero();
 if (FEATURED_APPS.length > 1) setInterval(rotateFeaturedHero, 6000);
 
 // ── NAV ──────────────────────────────────────────────────────────
-const paths = { about:'about.md', skills:'skills.json', experience:'experience.log', projects:'projects/', store:'store/', github:'repos.json', education:'education.md', contact:'contact.json' };
+const paths = { about:'about.md', skills:'skills.json', experience:'experience.log', projects:'projects/', store:'store/', github:'repos.json', articles:'articles/', education:'education.md', contact:'contact.json' };
 
 const SECTIONS = Object.keys(paths);
 const SITE = 'https://prahladsingh.in';
 const BASE_TITLE = document.title;
 const SECTION_TITLES = {
   about:'About', skills:'Skills', experience:'Experience', projects:'Projects',
-  store:'App Store', github:'GitHub', education:'Education', contact:'Contact'
+  store:'App Store', github:'GitHub', articles:'Articles', education:'Education', contact:'Contact'
 };
 
 function sectionUrl(id) { return '/' + id; }
@@ -3117,6 +3198,7 @@ function showSection(id, el) {
   if (el) el.classList.add('active');
   document.getElementById('tpath').textContent = paths[id] || id;
   updateMeta(id);
+  if (id === 'articles' && window.articlesOnShow) window.articlesOnShow();
   setTimeout(triggerReveals, 60);
   closeSidebar();
 }
@@ -3130,6 +3212,7 @@ const WIPE_STYLES = {
   projects:   { style: 'slide',  words: ['PR', 'OJ', 'EC', 'T', 'S'] },
   store:      { style: 'pop',    words: ['S', 'T', 'O', 'R', 'E'] },
   github:     { style: 'blinds', words: ['GI', 'T', 'HU', 'B', '!'] },
+  articles:   { style: 'pop',    words: ['AR', 'TI', 'CL', 'ES', '!'] },
   education:  { style: 'burst',  words: ['ED', 'U', 'CA', 'TI', 'ON'] },
   contact:    { style: 'swing',  words: ['CO', 'N', 'TA', 'C', 'T'] }
 };
@@ -3181,7 +3264,12 @@ function sectionFromLocation() {
 }
 
 // Browser back/forward
-window.addEventListener('popstate', () => { const id = sectionFromLocation(); panelWipe(() => showSection(id), id); });
+window.addEventListener('popstate', () => {
+  const id = sectionFromLocation();
+  const cur = document.querySelector('.section.active');
+  if (id === 'articles' && cur && cur.id === 'section-articles' && window.articlesOnShow) { window.articlesOnShow(); window.scrollTo(0, 0); return; }
+  panelWipe(() => showSection(id), id);
+});
 
 // ── MOBILE SIDEBAR DRAWER ─────────────────────────────────────────
 const sidebarEl = document.getElementById('sidebar');
@@ -4519,6 +4607,160 @@ fetchFullGitHub();
 })();
 
 // ══════════════════════════════════════════════════════════════
+// ARTICLES — list + reader (content comes from /api/articles, written at /write)
+// Deep link: /articles/<slug>  (server-rendered share previews; old /articles#<slug> still works)
+// ══════════════════════════════════════════════════════════════
+(function initArticles() {
+  const API = window.PORTFOLIO_API || '/api';
+  const $ = (id) => document.getElementById(id);
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (t) => t ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  let list = null;                // null = not loaded yet, [] = loaded & empty
+  let loading = null;
+  const full = {};                // slug -> article (full)
+  let pending = null;             // slug to open once the section is shown (from the About teaser)
+  let current = '';               // slug currently shown in the reader ('' = list)
+
+  function load() {
+    if (list) return Promise.resolve(list);
+    if (loading) return loading;
+    loading = fetch(API + '/articles', { cache: 'no-cache' }).then((r) => r.json())
+      .then((j) => { list = (j && j.ok && Array.isArray(j.articles)) ? j.articles : []; return list; })
+      .catch(() => { list = []; return list; })
+      .then((l) => { loading = null; return l; });
+    return loading;
+  }
+  // Real URL: /articles/<slug>  (older /articles#<slug> links still work and are upgraded)
+  const slugFromHash = () => {
+    const m = location.pathname.match(/^\/articles\/([^/]+)\/?$/i);
+    let s = '';
+    try { s = m ? decodeURIComponent(m[1]) : decodeURIComponent(location.hash.replace('#', '')); } catch (e) { s = ''; }
+    return s.toLowerCase();
+  };
+  const artUrl = (slug) => '/articles/' + encodeURIComponent(slug);
+  function setArticleMeta(a) {            // keeps head tags right after in-page navigation (crawlers get them from the server)
+    const url = SITE + artUrl(a.slug);
+    const set = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+    const img = a.cover ? SITE + a.cover : SITE + '/Prahlad-og-image.jpg';
+    set('link[rel="canonical"]', 'href', url);
+    set('meta[property="og:url"]', 'content', url); set('meta[name="twitter:url"]', 'content', url);
+    set('meta[property="og:title"]', 'content', a.title); set('meta[name="twitter:title"]', 'content', a.title);
+    set('meta[property="og:description"]', 'content', a.excerpt || ''); set('meta[name="twitter:description"]', 'content', a.excerpt || '');
+    set('meta[name="description"]', 'content', a.excerpt || '');
+    set('meta[property="og:image"]', 'content', img); set('meta[name="twitter:image"]', 'content', img);
+  }
+
+  function cardHtml(a) {
+    const cover = a.cover ? `<img class="ac-cover" src="${esc(a.cover)}" alt="" loading="lazy">` : `<div class="ac-ph" aria-hidden="true">${esc((a.title || 'A').trim().charAt(0).toUpperCase())}</div>`;
+    return `<button type="button" class="art-card" data-slug="${esc(a.slug)}" aria-label="Read: ${esc(a.title)}">
+      ${cover}
+      <div class="ac-body">
+        <div class="art-meta">${fmt(a.publishedAt)} · ${a.readMins} min read</div>
+        <div class="ac-title">${esc(a.title)}</div>
+        <div class="ac-ex">${esc(a.excerpt || '')}</div>
+        ${(a.tags && a.tags.length) ? `<div class="art-tags">${a.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
+      </div></button>`;
+  }
+  function renderList() {
+    const box = $('art-list');
+    if (!list) { box.innerHTML = '<div class="art-empty">Loading articles…</div>'; return; }
+    box.innerHTML = list.length ? list.map(cardHtml).join('') : '<div class="art-empty">No articles yet — the first one is coming soon.</div>';
+  }
+
+  function showList() {
+    current = '';
+    $('section-articles').classList.remove('reading');
+    $('art-reader').hidden = true; $('art-list').hidden = false;
+    document.title = 'Articles | Prahlad Singh';
+    try { updateMeta('articles'); } catch (e) {}
+    renderList();
+    load().then(renderList);
+  }
+  async function showArticle(slug) {
+    current = slug;
+    $('section-articles').classList.add('reading');
+    $('art-list').hidden = true; $('art-reader').hidden = false;
+    $('art-r-title').textContent = 'Loading…'; $('art-r-body').innerHTML = ''; $('art-r-meta').textContent = ''; $('art-r-tags').innerHTML = ''; $('art-r-cover').hidden = true;
+    window.scrollTo(0, 0);
+    let a = full[slug];
+    if (!a) {
+      try {
+        const r = await fetch(API + '/articles/' + encodeURIComponent(slug), { cache: 'no-cache' });
+        const j = await r.json();
+        if (r.ok && j.ok) a = full[slug] = j.article;
+      } catch (e) { /* fall through */ }
+    }
+    if (slugFromHash() !== slug) return;                    // user navigated away while loading
+    if (!a) {
+      $('art-r-title').textContent = 'Article not found';
+      $('art-r-body').innerHTML = '<p>This article is missing or has been taken down.</p>';
+      return;
+    }
+    document.title = a.title + ' | Prahlad Singh';
+    setArticleMeta(a);
+    $('art-r-title').textContent = a.title;
+    $('art-r-meta').className = 'art-meta';
+    $('art-r-meta').textContent = `${fmt(a.publishedAt)} · ${a.readMins} min read · Prahlad Singh`;
+    $('art-r-tags').innerHTML = (a.tags || []).map((t) => `<span>#${esc(t)}</span>`).join('');
+    const c = $('art-r-cover');
+    if (a.cover) { c.src = a.cover; c.alt = ''; c.hidden = false; } else c.hidden = true;
+    $('art-r-body').innerHTML = a.html;                      // sanitised on the server
+  }
+  // decides list vs article from the URL; called whenever the Articles section is shown or history moves
+  function route() {
+    const slug = pending || slugFromHash();
+    if (!pending && slug && !SECTIONS.includes(slug) && !/^\/articles\/[^/]+/i.test(location.pathname)) {
+      try { history.replaceState({ section: 'articles' }, '', artUrl(slug)); } catch (e) {}   // upgrade old /articles#slug links
+    }
+    if (pending) {
+      const s = pending; pending = null;
+      setTimeout(() => { try { history.replaceState({ section: 'articles' }, '', artUrl(s)); } catch (e) {} showArticle(s); }, 0);
+      return;
+    }
+    if (slug && !SECTIONS.includes(slug)) { if (slug !== current || $('art-reader').hidden) showArticle(slug); }
+    else showList();
+  }
+  window.articlesOnShow = route;
+
+  function open(slug) {
+    try { history.pushState({ section: 'articles' }, '', artUrl(slug)); } catch (e) {}
+    showArticle(slug);
+  }
+  function close() {
+    try { history.pushState({ section: 'articles' }, '', '/articles'); } catch (e) {}
+    showList(); window.scrollTo(0, 0);
+  }
+  $('art-list').addEventListener('click', (e) => { const b = e.target.closest('.art-card'); if (b) open(b.dataset.slug); });
+  $('art-back').addEventListener('click', close);
+  $('art-back2').addEventListener('click', close);
+  $('art-copy').addEventListener('click', () => {
+    const url = SITE + (/^\/articles\/[^/]+/i.test(location.pathname) ? location.pathname : artUrl(current));
+    const done = () => { const sp = $('art-copy').querySelector('span'); sp.textContent = 'COPIED!'; setTimeout(() => { sp.textContent = 'COPY LINK'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => {});
+    else { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
+  });
+  window.addEventListener('hashchange', () => {
+    const cur = document.querySelector('.section.active');
+    if (cur && cur.id === 'section-articles') route();
+  });
+
+  // About page: 3 random article titles above the live card
+  load().then((l) => {
+    if (!l.length) return;
+    const pick = l.slice();
+    for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
+    $('at-list').innerHTML = pick.slice(0, 3).map((a) =>
+      `<button type="button" class="at-item" data-slug="${esc(a.slug)}"><span class="at-t">${esc(a.title)}</span><span class="at-m">${a.readMins} min read</span><span class="at-go" aria-hidden="true">→</span></button>`).join('');
+    $('art-teaser').hidden = false;
+  });
+  $('at-list').addEventListener('click', (e) => {
+    const b = e.target.closest('.at-item'); if (!b) return;
+    pending = b.dataset.slug;
+    go('articles', document.getElementById('nav-articles'));
+  });
+})();
+
+// ══════════════════════════════════════════════════════════════
 // INITIAL ROUTE — open the section named in the URL (runs last so
 // everything above is defined)
 // ══════════════════════════════════════════════════════════════
@@ -4529,7 +4771,8 @@ fetchFullGitHub();
   const onRoot = location.pathname === '/' || location.pathname === '/index.html';
   // legacy /#skills -> /skills ; /skills/ -> /skills ; keep plain "/" as is
   if (!(onRoot && id === 'about' && !location.hash)) {
-    const url = sectionUrl(id);
+    const keepArticle = id === 'articles' && /^\/articles\/[^/]+/i.test(location.pathname);
+    const url = keepArticle ? location.pathname : sectionUrl(id);
     try { if (location.pathname !== url || legacyHash) history.replaceState({ section: id }, '', url + (legacyHash ? '' : location.hash)); } catch (e) { /* file:// preview */ }
   }
   if (id !== 'about') showSection(id); else trackSection('about');

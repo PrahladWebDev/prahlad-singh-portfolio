@@ -14,9 +14,22 @@ location /api/presence {
 }
 
 location /api/ {
+    client_max_body_size 8m;      # article image uploads (the editor shrinks images first, this is the safety net)
     proxy_pass http://127.0.0.1:4000;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+
+# Article share pages. Link previews (WhatsApp / LinkedIn / X) do not run JavaScript, so /articles/<slug> must be
+# rendered by the Node server (it injects that article's title, description and cover image into the page head).
+# `^~` makes this win over any static / try_files / regex location. /articles (the list) is still served statically.
+location ^~ /articles/ {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
