@@ -455,6 +455,8 @@ overflow: hidden;
 .at-item .at-m { font-family: var(--mono); font-size: 10px; color: var(--faint); white-space: nowrap; }
 .at-item .at-go { color: var(--accent); transition: transform .2s; }
 .at-item:hover .at-t { color: var(--accent); } .at-item:hover .at-go { transform: translateX(3px); }
+.at-more { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 10px; padding: 11px 16px; border: 1px dashed var(--line-strong); border-radius: 12px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); text-decoration: none; transition: background .2s, border-color .2s; }
+.at-more:hover { border-color: var(--accent); background: var(--panel-2); }
 @media (max-width: 900px) { .art-grid { grid-template-columns: 1fr; } .at-item .at-m { display: none; } }
 @media (max-width: 560px) { .at-item .at-cv { width: 56px; height: 36px; border-radius: 10px; } }
 html[lang] .art-card, html[lang] .art-teaser { border: 3px solid var(--ink); background: var(--card); box-shadow: var(--shadow); }
@@ -2049,6 +2051,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
       <div class="art-teaser reveal" id="art-teaser" hidden>
         <div class="at-head"><span class="at-eyebrow">FROM THE JOURNAL</span><a class="at-all" href="/articles" onclick="go('articles', document.getElementById('nav-articles'));return false;">All articles →</a></div>
         <div class="at-list" id="at-list"></div>
+        <a class="at-more" href="/articles" onclick="go('articles', document.getElementById('nav-articles'));return false;">Read more articles <span aria-hidden="true">→</span></a>
       </div>
 
       <div class="about-hero reveal">
@@ -4617,6 +4620,7 @@ fetchFullGitHub();
   const API = window.PORTFOLIO_API || '/api';
   const $ = (id) => document.getElementById(id);
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const viewsTxt = (n) => { n = Number(n) || 0; return n.toLocaleString('en-IN') + (n === 1 ? ' view' : ' views'); };
   const fmt = (t) => t ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   let list = null;                // null = not loaded yet, [] = loaded & empty
   let loading = null;
@@ -4658,7 +4662,7 @@ fetchFullGitHub();
     return `<button type="button" class="art-card" data-slug="${esc(a.slug)}" aria-label="Read: ${esc(a.title)}">
       ${cover}
       <div class="ac-body">
-        <div class="art-meta">${fmt(a.publishedAt)} · ${a.readMins} min read</div>
+        <div class="art-meta">${fmt(a.publishedAt)} · ${a.readMins} min read · <span data-views="${esc(a.slug)}">${viewsTxt(a.views)}</span></div>
         <div class="ac-title">${esc(a.title)}</div>
         <div class="ac-ex">${esc(a.excerpt || '')}</div>
         ${(a.tags && a.tags.length) ? `<div class="art-tags">${a.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
@@ -4703,11 +4707,26 @@ fetchFullGitHub();
     setArticleMeta(a);
     $('art-r-title').textContent = a.title;
     $('art-r-meta').className = 'art-meta';
-    $('art-r-meta').textContent = `${fmt(a.publishedAt)} · ${a.readMins} min read · Prahlad Singh`;
+    $('art-r-meta').textContent = `${fmt(a.publishedAt)} · ${a.readMins} min read · ${viewsTxt(a.views)} · Prahlad Singh`;
     $('art-r-tags').innerHTML = (a.tags || []).map((t) => `<span>#${esc(t)}</span>`).join('');
     const c = $('art-r-cover');
     if (a.cover) { c.src = a.cover; c.alt = ''; c.hidden = false; } else c.hidden = true;
     $('art-r-body').innerHTML = a.html;                      // sanitised on the server
+    countView(a);
+  }
+  // one view per visitor per article: remembered in this browser, and de-duplicated again on the server
+  function countView(a) {
+    const k = 'artview:' + a.slug;
+    try { if (localStorage.getItem(k)) return; } catch (e) {}
+    fetch(API + '/articles/' + encodeURIComponent(a.slug) + '/view', { method: 'POST', cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!j || !j.ok) return;
+        try { localStorage.setItem(k, '1'); } catch (e) {}
+        a.views = j.views;
+        const l = (list || []).find((x) => x.slug === a.slug); if (l) l.views = j.views;
+        if (current === a.slug) $('art-r-meta').textContent = `${fmt(a.publishedAt)} · ${a.readMins} min read · ${viewsTxt(j.views)} · Prahlad Singh`;
+      }).catch(() => {});
   }
   // decides list vs article from the URL; called whenever the Articles section is shown or history moves
   function route() {
@@ -4747,13 +4766,12 @@ fetchFullGitHub();
     if (cur && cur.id === 'section-articles') route();
   });
 
-  // About page: 3 random article titles above the live card
+  // About page: latest 5 articles + "Read more articles" above the live card
   load().then((l) => {
     if (!l.length) return;
-    const pick = l.slice();
-    for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
-    $('at-list').innerHTML = pick.slice(0, 3).map((a) =>
-      `<button type="button" class="at-item" data-slug="${esc(a.slug)}">${a.cover ? `<img class="at-cv" src="${esc(a.cover)}" alt="" loading="lazy">` : `<span class="at-cv ph" aria-hidden="true">${esc((a.title || 'A').trim().charAt(0).toUpperCase())}</span>`}<span class="at-t">${esc(a.title)}</span><span class="at-m">${a.readMins} min read</span><span class="at-go" aria-hidden="true">→</span></button>`).join('');
+    const pick = l.slice().sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0)).slice(0, 5);   // latest 5
+    $('at-list').innerHTML = pick.map((a) =>
+      `<button type="button" class="at-item" data-slug="${esc(a.slug)}">${a.cover ? `<img class="at-cv" src="${esc(a.cover)}" alt="" loading="lazy">` : `<span class="at-cv ph" aria-hidden="true">${esc((a.title || 'A').trim().charAt(0).toUpperCase())}</span>`}<span class="at-t">${esc(a.title)}</span><span class="at-m">${viewsTxt(a.views)} · ${a.readMins} min read</span><span class="at-go" aria-hidden="true">→</span></button>`).join('');
     $('art-teaser').hidden = false;
   });
   $('at-list').addEventListener('click', (e) => {
