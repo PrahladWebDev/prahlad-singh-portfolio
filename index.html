@@ -423,12 +423,12 @@ overflow: hidden;
 .art-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .art-tags span { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--muted); }
 .art-empty { grid-column: 1 / -1; border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 38px 20px; text-align: center; color: var(--muted); font-size: 13px; }
-.art-reader { max-width: 760px; }
+.art-reader { max-width: min(100%, 1040px); }
 #section-articles.reading > .eyebrow, #section-articles.reading > .sec-title, #section-articles.reading > .sec-sub { display: none; }
 .art-back { margin-bottom: 22px; }
 .art-cover { width: 100%; border-radius: var(--radius); margin-bottom: 22px; display: block; border: 1px solid var(--line); }
 .art-r-title { font-family: var(--display); font-size: clamp(28px, 4.6vw, 44px); font-weight: 800; letter-spacing: -1px; line-height: 1.12; color: var(--text); margin: 8px 0 14px; }
-.art-body { font-size: 16.5px; line-height: 1.85; color: var(--text); margin-top: 22px; overflow-wrap: anywhere; }
+.art-body { font-size: 17.5px; line-height: 1.85; color: var(--text); margin-top: 22px; overflow-wrap: anywhere; }
 .art-body h2 { font-family: var(--display); font-size: 26px; letter-spacing: -.5px; margin: 34px 0 10px; }
 .art-body h3 { font-family: var(--display); font-size: 21px; margin: 26px 0 8px; }
 .art-body p { margin: 0 0 16px; }
@@ -449,11 +449,14 @@ overflow: hidden;
 .at-all:hover { color: var(--accent); }
 .at-item { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px dashed var(--line); padding: 11px 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
 .at-item:first-child { border-top: 0; }
+.at-item .at-cv { width: 76px; height: 46px; flex: none; border-radius: 12px; object-fit: cover; display: block; border: 1px solid var(--line-strong); background: var(--panel-2); }
+.at-item .at-cv.ph { display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--accent); }
 .at-item .at-t { flex: 1; font-weight: 600; font-size: 14px; line-height: 1.4; }
 .at-item .at-m { font-family: var(--mono); font-size: 10px; color: var(--faint); white-space: nowrap; }
 .at-item .at-go { color: var(--accent); transition: transform .2s; }
 .at-item:hover .at-t { color: var(--accent); } .at-item:hover .at-go { transform: translateX(3px); }
 @media (max-width: 900px) { .art-grid { grid-template-columns: 1fr; } .at-item .at-m { display: none; } }
+@media (max-width: 560px) { .at-item .at-cv { width: 56px; height: 36px; border-radius: 10px; } }
 html[lang] .art-card, html[lang] .art-teaser { border: 3px solid var(--ink); background: var(--card); box-shadow: var(--shadow); }
 html[lang] .art-card:hover { transform: translate(-3px,-5px) rotate(-.4deg); box-shadow: var(--shadow-lg); }
 html[lang] .art-cover { border: 3px solid var(--ink); }
@@ -4750,7 +4753,7 @@ fetchFullGitHub();
     const pick = l.slice();
     for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
     $('at-list').innerHTML = pick.slice(0, 3).map((a) =>
-      `<button type="button" class="at-item" data-slug="${esc(a.slug)}"><span class="at-t">${esc(a.title)}</span><span class="at-m">${a.readMins} min read</span><span class="at-go" aria-hidden="true">→</span></button>`).join('');
+      `<button type="button" class="at-item" data-slug="${esc(a.slug)}">${a.cover ? `<img class="at-cv" src="${esc(a.cover)}" alt="" loading="lazy">` : `<span class="at-cv ph" aria-hidden="true">${esc((a.title || 'A').trim().charAt(0).toUpperCase())}</span>`}<span class="at-t">${esc(a.title)}</span><span class="at-m">${a.readMins} min read</span><span class="at-go" aria-hidden="true">→</span></button>`).join('');
     $('art-teaser').hidden = false;
   });
   $('at-list').addEventListener('click', (e) => {
