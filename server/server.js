@@ -30,7 +30,7 @@ const DATA_FILE = path.join(DATA_DIR, 'store.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 // ───────────────────────── persistence (tiny JSON file) ─────────────────────────
-let store = { waves: 0, guestbook: [], countries: {}, likes: {}, sections: {}, game: { plays: 0, best: 0, hist: [] } };
+let store = { waves: 0, guestbook: [], countries: {}, likes: {}, sections: {}, artViews: {}, artViewers: {}, game: { plays: 0, best: 0, hist: [] } };
 try {
   const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
   store.waves = Number(raw.waves) || 0;
@@ -38,6 +38,8 @@ try {
   store.countries = raw.countries && typeof raw.countries === 'object' ? raw.countries : {};
   store.likes = raw.likes && typeof raw.likes === 'object' ? raw.likes : {};
   store.sections = raw.sections && typeof raw.sections === 'object' ? raw.sections : {};
+  store.artViews = raw.artViews && typeof raw.artViews === 'object' ? raw.artViews : {};        // slug -> unique view count
+  store.artViewers = raw.artViewers && typeof raw.artViewers === 'object' ? raw.artViewers : {}; // slug -> [hashed visitor keys] (no raw IPs)
   if (raw.game && typeof raw.game === 'object') store.game = { plays: Number(raw.game.plays) || 0, best: Number(raw.game.best) || 0, hist: Array.isArray(raw.game.hist) ? raw.game.hist.map((n) => Number(n) || 0) : [] };
 } catch (_) { /* first run */ }
 
@@ -588,7 +590,7 @@ function uniqueSlug(base, selfId) {
   while (articles.some((a) => a.slug === s && a.id !== selfId)) s = `${base.slice(0, 54)}-${n++}`;
   return s;
 }
-const summary = (a) => ({ id: a.id, slug: a.slug, title: a.title, excerpt: a.excerpt, cover: a.cover, tags: a.tags, status: a.status, createdAt: a.createdAt, updatedAt: a.updatedAt, publishedAt: a.publishedAt, readMins: a.readMins });
+const summary = (a) => ({ id: a.id, slug: a.slug, title: a.title, excerpt: a.excerpt, cover: a.cover, tags: a.tags, status: a.status, createdAt: a.createdAt, updatedAt: a.updatedAt, publishedAt: a.publishedAt, readMins: a.readMins, views: store.artViews[a.slug] || 0 });
 function saveArticles() { writeJson(ART_FILE, articles); gcUploads(); }
 function gcUploads() {                                          // remove uploaded images no article uses (older than 1 h)
   try {
@@ -617,6 +619,24 @@ app.get('/api/articles/:slug', (req, res) => {
   if (!a) return res.status(404).json({ ok: false });
   res.setHeader('Cache-Control', 'public, max-age=60');
   res.json({ ok: true, article: { ...summary(a), html: a.html } });
+});
+// One view per visitor per article: the visitor is a salted hash of their IP (raw IPs are never stored),
+// so reloads / reopening the same article never count twice. The site owner (logged in to /write) is not counted.
+const ART_VIEWER_CAP = 50000;
+app.post('/api/articles/:slug/view', limit('artview', 60, 60e3), (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const slug = String(req.params.slug || '').toLowerCase();
+  const a = articles.find((x) => x.slug === slug && x.status === 'published');
+  if (!a) return res.status(404).json({ ok: false });
+  const views = () => store.artViews[a.slug] || 0;
+  if (isAuthed(req)) return res.json({ ok: true, counted: false, views: views() });
+  const key = crypto.createHash('sha256').update('artview:' + (ADMIN_TOKEN || '') + ':' + req.ip + ':' + a.slug).digest('hex').slice(0, 20);
+  const seen = store.artViewers[a.slug] || (store.artViewers[a.slug] = []);
+  if (seen.includes(key)) return res.json({ ok: true, counted: false, views: views() });
+  if (seen.length < ART_VIEWER_CAP) seen.push(key);
+  store.artViews[a.slug] = views() + 1;
+  saveSoon();
+  res.json({ ok: true, counted: true, views: views() });
 });
 app.get('/api/media/:file', (req, res) => {
   const f = String(req.params.file || '');
@@ -742,6 +762,7 @@ app.post('/api/admin/articles', requireAdmin, express.json({ limit: '2mb' }), (r
 app.delete('/api/admin/articles/:id', requireAdmin, (req, res) => {
   const i = articles.findIndex((x) => x.id === req.params.id);
   if (i < 0) return res.status(404).json({ ok: false });
+  const gone = articles[i]; delete store.artViews[gone.slug]; delete store.artViewers[gone.slug]; saveSoon();
   articles.splice(i, 1);
   saveArticles();
   res.json({ ok: true });
