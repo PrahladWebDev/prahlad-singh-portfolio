@@ -720,7 +720,12 @@ app.get('/articles/:slug', (req, res) => {
     res.status(500).type('text').send('Could not load this page.');
   }
 });
-app.get('/articles/', (_req, res) => res.redirect(301, '/articles'));
+// /articles and /articles/ -> the normal site shell. NEVER redirect here: Express treats '/articles/' and '/articles' as the same
+// route, so redirecting /articles/ -> /articles loops forever (ERR_TOO_MANY_REDIRECTS). The page JS shows the list.
+app.get(['/articles', '/articles/'], (_req, res) => {
+  try { sendShell(res, siteShell(), 200, 'no-cache'); }
+  catch (e) { console.error('articles shell failed', e.message); res.status(500).type('text').send('Could not load this page.'); }
+});
 
 // --- admin ---
 app.get('/api/admin/articles', requireAdmin, (_req, res) => {
