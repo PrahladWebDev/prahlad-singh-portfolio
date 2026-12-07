@@ -506,7 +506,10 @@ function setSessionCookie(req, res, token, maxAgeMs) {
 }
 
 // --- OTP ---
-let otp = null;   // { hash, exp, tries }  (one live code at a time, memory only)
+const OTP_FILE = path.join(DATA_DIR, 'otp.json');
+let otp = readJson(OTP_FILE, null);   // { hash, exp, tries, sentAt }  one live code at a time; kept on disk so a pm2 restart/deploy doesn't kill it
+if (otp && (!otp.hash || otp.exp < Date.now())) otp = null;
+function saveOtp() { try { if (otp) writeJson(OTP_FILE, otp); else fs.rmSync(OTP_FILE, { force: true }); } catch (e) { console.error('otp save failed', e.message); } }
 app.post('/api/admin/otp/request', limit('otpreq', 5, 15 * 60e3), async (req, res) => {
   const email = clean((req.body || {}).email, 120).toLowerCase();
   // Same answer whether or not the address is right, so nobody can probe which address is the owner's.
@@ -516,6 +519,7 @@ app.post('/api/admin/otp/request', limit('otpreq', 5, 15 * 60e3), async (req, re
   if (otp && otp.sentAt && Date.now() - otp.sentAt < 30e3) return reply();    // 30 s between mails
   const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
   otp = { hash: sha('otp:' + code), exp: Date.now() + 10 * 60e3, tries: 0, sentAt: Date.now() };
+  saveOtp();
   try {
     await sendMail({
       to: ADMIN_EMAIL,
@@ -524,7 +528,7 @@ app.post('/api/admin/otp/request', limit('otpreq', 5, 15 * 60e3), async (req, re
       html: `<p>Your portfolio publishing code is</p><p style="font:700 28px/1.2 monospace;letter-spacing:6px">${code}</p><p style="color:#888">Expires in 10 minutes. If you did not ask for it, ignore this email.</p>`
     });
   } catch (e) {
-    otp = null;
+    otp = null; saveOtp();
     console.error('otp mail failed:', e.message);
     return res.status(502).json({ ok: false, error: 'Could not send the code right now.' });
   }
@@ -533,13 +537,16 @@ app.post('/api/admin/otp/request', limit('otpreq', 5, 15 * 60e3), async (req, re
 
 app.post('/api/admin/otp/verify', limit('otpver', 10, 15 * 60e3), (req, res) => {
   const code = clean((req.body || {}).code, 12).replace(/\D/g, '');
-  const bad = () => res.status(401).json({ ok: false, error: 'Wrong or expired code.' });
-  if (!otp || otp.exp < Date.now() || code.length !== 6) return bad();
+  const bad = (why) => { console.warn('otp verify failed:', why); return res.status(401).json({ ok: false, error: 'Wrong or expired code.' }); };
+  if (!otp) return bad('no active code (server restarted, already used, or never requested)');
+  if (otp.exp < Date.now()) { otp = null; saveOtp(); return bad('expired'); }
+  if (code.length !== 6) return bad('not 6 digits');
   otp.tries += 1;
-  if (otp.tries > 5) { otp = null; return bad(); }
+  if (otp.tries > 5) { otp = null; saveOtp(); return bad('too many tries'); }
+  saveOtp();
   const a = Buffer.from(sha('otp:' + code)), b = Buffer.from(otp.hash);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return bad();
-  otp = null;                                                    // single use
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return bad('mismatch (likely an older code, a newer one was sent)');
+  otp = null; saveOtp();                                         // single use
   const token = crypto.randomBytes(32).toString('hex');
   sessions[sha(token)] = Date.now() + SESSION_MS;
   saveSessions();
