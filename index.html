@@ -423,6 +423,7 @@ overflow: hidden;
 .art-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .art-tags span { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--muted); }
 .art-empty { grid-column: 1 / -1; border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 38px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+.art-grid[hidden], .art-reader[hidden] { display: none !important; }   /* display:grid on .art-grid was overriding [hidden], so the list stayed visible above the opened article */
 .art-reader { max-width: min(100%, 1040px); }
 #section-articles.reading > .eyebrow, #section-articles.reading > .sec-title, #section-articles.reading > .sec-sub { display: none; }
 .art-back { margin-bottom: 22px; }
