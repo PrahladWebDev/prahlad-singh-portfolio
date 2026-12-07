@@ -2048,6 +2048,37 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
         <div class="hero-cta" id="spot-links"></div>
       </div>
 
+      <div class="spotlight reveal" id="spotlight-tabkit">
+        <div class="spot-eyebrow">★ FEATURED PROJECT</div>
+        <div class="spot-main">
+          <div class="spot-icon" style="display:grid;place-items:center;background:linear-gradient(135deg,#5b7cff,#8b5cf6)"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div>
+          <div>
+            <h3 class="spot-name">Tabkit</h3>
+            <div class="spot-tag">360 Free Online Tools · Run in Your Browser</div>
+            <p class="spot-desc">Small jobs, done in this tab. 360 tools for files, text and code that run entirely on your device — nothing is uploaded, and it works offline once loaded.</p>
+          </div>
+        </div>
+        <div class="spot-media" id="spot-media-tabkit" role="button" tabindex="0" style="aspect-ratio:1600 / 872" aria-label="Tabkit demo video — click to pause or play">
+          <video id="spot-video-tabkit" muted loop playsinline preload="none" poster="/store/tabkit-demo-poster.webp" aria-label="Screen recording of Tabkit: home page, tool categories, text and developer tools, image tools and the QR code generator">
+            <source src="/store/tabkit-demo.webm" type="video/webm">
+            <source src="/store/tabkit-demo.mp4" type="video/mp4">
+          </video>
+          <span class="spot-pp" aria-hidden="true">
+            <svg class="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </div>
+        <div class="spot-stats">
+          <div><b>360</b><span>tools</span></div>
+          <div><b>13</b><span>categories</span></div>
+          <div><b>0</b><span>uploads</span></div>
+        </div>
+        <div class="chip-row">
+          <span class="chip">Client-side</span><span class="chip">Offline-first</span><span class="chip">Privacy-first</span>
+        </div>
+        <div class="hero-cta" id="spot-links-tabkit"></div>
+      </div>
+
       <div class="stats-row reveal">
         <div class="stat-box"><svg class="toon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" style="fill:var(--butter)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="stat-n" id="cnt-exp">0</div><div class="stat-l">Years XP</div></div>
         <div class="stat-box"><svg class="toon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.3" style="fill:var(--pink)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="13" y="3" width="8" height="8" rx="2.3" style="fill:var(--mint)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="3" y="13" width="8" height="8" rx="2.3" style="fill:var(--sky)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="13" y="13" width="8" height="8" rx="2.3" style="fill:var(--butter)" stroke="#2f2850" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="stat-n" id="cnt-proj">0+</div><div class="stat-l">Projects Shipped</div></div>
@@ -2694,6 +2725,23 @@ const PROJECTS = [
     ],
     stack: ['React Native','Expo SDK 57','Node.js','Express','MongoDB','Cloudinary','JWT','expo-contacts','expo-audio'],
     links: [{label:'PLAY STORE', icon:'playstore', url: PLAY_STORE.randompick},{label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/random-person-picker.git'}]
+  },
+  {
+    name: 'Tabkit', num: '15', type: 'Web App',
+    deployed: { status: true, label: 'LIVE ON VPS' },
+    tagline: '360 Free Online Tools That Run in Your Browser · Privacy-First Toolkit',
+    desc: 'A collection of 360 free tools for files, text and code across 13 categories — PDF, images, developer utilities, data converters, calculators and more. Everything is processed on your own device and nothing is ever uploaded, and it keeps working offline once loaded.',
+    features: [
+      '360 tools across 13 categories — Text, Developer, Data, Design, Images, PDF, Files, Media, Utilities, Calculators, Business, Social and Security',
+      'Private by design — files are handled on-device and never leave it (the live counter on the home page reads 0 uploads)',
+      'Drop-a-file smart suggest — drop or paste a file and it detects the type and recommends the right tool',
+      'Instant search across all tools with a Ctrl+K shortcut, plus favorites and a "pick up where you left off" recent-tools row',
+      'Category-first browsing with a sidebar, per-category tool counts and example tools on each category card',
+      'Dedicated page per tool with live preview, how-to-use guide and FAQ — e.g. QR Code Generator with PNG/SVG export, size, error-correction and colour controls',
+      'Light/dark theme toggle and a responsive layout'
+    ],
+    stack: ['Client-side Processing','Offline-first','Privacy-first'],
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://tabkit.prahladsingh.in/'}]
   }
 ];
 
@@ -3188,14 +3236,14 @@ window.addEventListener('resize', () => {
     });
 })();
 
-// ── FEATURED PROJECT: buttons are built from the GathaLok entry in PROJECTS ──
-(function initSpotlight() {
-  const box = document.getElementById('spot-links');
+// ── FEATURED PROJECTS: buttons are built from the matching entry in PROJECTS ──
+function initSpotlight(projectName, linksId, mediaId, videoId) {
+  const box = document.getElementById(linksId);
   if (!box) return;
-  const p = PROJECTS.find(x => x.name === 'GathaLok');
+  const p = PROJECTS.find(x => x.name === projectName);
   const links = p ? p.links.filter(l => l.url && l.label !== 'GITHUB') : [];
-  const media = document.getElementById('spot-media');
-  const vid = document.getElementById('spot-video');
+  const media = document.getElementById(mediaId);
+  const vid = document.getElementById(videoId);
   if (media && vid) {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let userPaused = reduce;
@@ -3219,7 +3267,9 @@ window.addEventListener('resize', () => {
     `<a class="btn${i === 0 ? ' primary' : ''}" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`
   ).join('') +
   `<button class="btn" type="button" onclick="go('projects', document.getElementById('nav-projects'))">ALL PROJECTS →</button>`;
-})();
+}
+initSpotlight('GathaLok', 'spot-links', 'spot-media', 'spot-video');
+initSpotlight('Tabkit', 'spot-links-tabkit', 'spot-media-tabkit', 'spot-video-tabkit');
 
 // ── SAVE CONTACT: builds a .vcf in the browser and downloads it ─────
 async function saveContact(trigger) {
