@@ -99,7 +99,6 @@
 }
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
@@ -177,7 +176,6 @@ overflow: hidden;
 }
 
 .sidebar-top { padding: 36px 26px 24px; border-bottom: 1px solid var(--line); position: relative; overflow: hidden; flex-shrink: 0; }
-#side-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.85; }
 .sidebar-top > * { position: relative; z-index: 1; }
 
 .avatar-wrap { --av: 148px; position: relative; width: var(--av); height: var(--av); margin-bottom: 20px; }
@@ -1019,8 +1017,11 @@ a.get-btn:hover { transform: translateY(-2px); }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.55s ease; }
 .reveal.visible { opacity: 1; transform: translateY(0); }
 
-/* ── THREE.JS BACKGROUND ── */
-#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.65; }
+/* ── LIVING SKY BACKGROUND ── */
+#sky-canvas { position: fixed; top: 0; left: 288px; width: calc(100% - 288px); height: 100%; z-index: 0; pointer-events: none; display: none; }
+html.sky-on #sky-canvas { display: block; }
+html.sky-on body::before { display: none; } /* canvas draws the dots; CSS dots stay as the no-motion fallback */
+@media (max-width: 900px) { #sky-canvas { left: 0; width: 100%; } }
 
 /* ── PRELOADER ── */
 #preloader {
@@ -1185,7 +1186,7 @@ html[data-theme="midnight"], html[data-theme="dracula"], html[data-theme="forest
 html[data-theme="nord"], html[data-theme="synthwave"] {
   --tint:12%; --tint2:24%; --glow-a:12%;
   --shc: rgba(0,0,0,.55); --logo-light:#e9e6df;
-  --dot: rgba(255,255,255,.045); --side-dot: rgba(255,255,255,.04);
+  --dot: rgba(255,255,255,.085); --side-dot: rgba(255,255,255,.04);
 }
 html[data-theme="midnight"]  { --ink:#8f89d4; --purple:#b9aaff; }
 html[data-theme="dracula"]   { --ink:#b58cf5; --purple:#cdb0ff; }
@@ -1208,8 +1209,6 @@ html[lang] body::before {
   mask-image: none;
   -webkit-mask-image: none;
 }
-html[lang] #bg-canvas,
-html[lang] #side-canvas,
 html[lang] #cursor-glow { display: none; }
 html[lang] ::selection { background: var(--butter); color: var(--on-pastel); }
 html[lang] { scrollbar-color: var(--accent) var(--bg); }
@@ -1622,7 +1621,7 @@ html[lang] .sec-title em { color: var(--text); background: linear-gradient(trans
 html[data-theme="midnight"] .sec-title em, html[data-theme="dracula"] .sec-title em, html[data-theme="forest"] .sec-title em,
 html[data-theme="nord"] .sec-title em, html[data-theme="synthwave"] .sec-title em { --hl: 38%; }
 /* every theme gets the cartoon background — no particle network / glow */
-html[lang] #bg-canvas, html[lang] #side-canvas, html[lang] #cursor-glow { display: none; }
+html[lang] #cursor-glow { display: none; }
 html[lang] #toon-decor { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 html[lang] #toon-decor .cloud { fill: var(--card); stroke: var(--ink); }
 html[lang] #toon-decor .star  { stroke: var(--ink); }
@@ -1902,7 +1901,7 @@ html[lang] .sidebar-top:not(.no-hero) .s-location svg { stroke: rgba(255,255,255
 html[lang] #game{background:var(--cream,var(--panel))}
 html[lang] .game-panel{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--shc)}
 html[lang] .game-hud,html[lang] .game-x{border-color:var(--ink)}
-html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:var(--on-pastel);font-weight:800}
+html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:var(--text);font-weight:800}
 @media (prefers-reduced-motion:reduce){.wave-btn:hover .wave-hand,.wave-btn.waving .wave-hand,.live-pill .dot{animation:none}.wave-float{animation-duration:.01s}}
 </style>
 </head>
@@ -1919,7 +1918,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
 
 <div id="cursor-glow"></div>
 
-<canvas id="bg-canvas" role="presentation" aria-hidden="true" title="Animated node network background"></canvas>
+<canvas id="sky-canvas" aria-hidden="true"></canvas>
 
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 
@@ -1930,7 +1929,6 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </div>
     <div class="sidebar-top">
-      <canvas id="side-canvas" role="presentation" aria-hidden="true" title="Rotating 3D wireframe decoration"></canvas>
       <picture class="side-hero">
         <source media="(prefers-reduced-motion: reduce)" srcset="/Prahlad.jpg">
         <img src="/Prahlad-avatar.gif" width="352" height="352" alt="Prahlad Singh — Full-Stack MERN/MEVN Developer based in Gurgaon, India" title="Prahlad Singh, Full-Stack Developer" loading="eager" onerror="this.style.display='none';this.closest('.sidebar-top').classList.add('no-hero')">
@@ -3942,153 +3940,276 @@ async function fetchFullGitHub() {
 fetchFullGitHub();
 
 // ══════════════════════════════════════════════════════════════
-// THREE.JS — FULL PAGE SIGNAL NETWORK BACKGROUND
+// LIVING SKY — interactive dot grid + a small sky scene per theme
+// One 2D canvas. Tune each theme in SCENES below.
 // ══════════════════════════════════════════════════════════════
-(function initBgScene() {
-  const canvas = document.getElementById('bg-canvas');
-  if (!canvas || typeof THREE === 'undefined') return;
+(function initSky() {
+  const canvas = document.getElementById('sky-canvas');
+  const ctx = canvas && canvas.getContext('2d');
+  if (!ctx) return;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 60;
+  // dots: colours the grid lights up in · float: pollen / fireflies / snow
+  // shoot: average seconds between shooting stars · plane, birds: same for day flyers
+  const SCENES = {
+    cloud:     { dots: ['#ff7fa6', '#35b893', '#4ba6ea', '#f3b02c', '#9a7cf0'], float: 'pollen',  floatN: 26, floatC: ['#ff9dba', '#f6bf45', '#6fcfae'], plane: 11, birds: 15, ink: '#3d3560' },
+    light:     { dots: ['#5b8def', '#ff9f5a', '#8a6cf0', '#2fb58c', '#f27ba5'], float: 'pollen',  floatN: 22, floatC: ['#8fb4ff', '#ffb885', '#b7a2ff'], plane: 9,  birds: 10, ink: '#2f3a66' },
+    midnight:  { dots: ['#ffc2d4', '#8ff0cf', '#9fd4ff', '#ffd97a', '#c4b5ff'], float: 'firefly', floatN: 10, floatC: ['#f2a93b', '#ffd97a'],            stars: 95,  starC: ['#ffffff', '#ffe9a6', '#bfe3ff'], shoot: 6 },
+    dracula:   { dots: ['#ff79c6', '#bd93f9', '#8be9fd', '#50fa7b', '#f1fa8c'], float: 'firefly', floatN: 14, floatC: ['#ff79c6', '#bd93f9'],            stars: 70,  starC: ['#f8f8f2', '#cdb0ff', '#ffb3de'], shoot: 8 },
+    forest:    { dots: ['#9bd66b', '#4ecdc4', '#ffe07a', '#c8f59a', '#7fe3b0'], float: 'firefly', floatN: 34, floatC: ['#d8f56b', '#ffe07a', '#9bd66b'], stars: 40,  starC: ['#e6f0e8', '#d9f2c4'],            shoot: 14 },
+    nord:      { dots: ['#88c0d0', '#a3be8c', '#b48ead', '#ebcb8b', '#8fbcf0'], float: 'snow',    floatN: 60, floatC: ['#eceff4', '#cfe3ee'],            stars: 45,  starC: ['#eceff4', '#a9d5e3'],            shoot: 16 },
+    synthwave: { dots: ['#ff6ec7', '#01cdfe', '#b967ff', '#fffb96', '#05ffa1'], float: 'firefly', floatN: 12, floatC: ['#ff6ec7', '#01cdfe'],            stars: 110, starC: ['#ffffff', '#ff9edb', '#8ceaff'], shoot: 3.5 }
+  };
 
-  const isMobile = window.innerWidth < 900;
-  const COUNT = isMobile ? 42 : 85;
-  const RANGE = 90;
+  const GAP = 26, DOT_R = 1.6;          // same spacing and size as the CSS dots
+  const REACH = 135, PUSH = 17;         // cursor radius and push distance
+  const TAU = Math.PI * 2;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[(Math.random() * a.length) | 0];
 
-  const positions = new Float32Array(COUNT * 3);
-  const velocities = [];
-  for (let i = 0; i < COUNT; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * RANGE * 2;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * RANGE * 1.4;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
-    velocities.push({ x: (Math.random() - 0.5) * 0.028, y: (Math.random() - 0.5) * 0.028, z: (Math.random() - 0.5) * 0.014 });
+  let W = 0, H = 0, left = 0, dpr = 1, small = false;
+  let scene, dotColor = '';
+  let N = 0, hx, hy, ox, oy, vx, vy, en, hue;        // dot grid state
+  const grid = document.createElement('canvas');     // resting dots, drawn once
+  let floats = [], stars = [], flyers = [], ripples = [], glows = {};
+  let nextShoot = 0, nextPlane = 0, nextBirds = 0;
+  const ptr = { x: 0, y: 0, on: false, k: 0 };
+  let raf = 0, last = 0, t = 0;
+
+  // ── setup ──────────────────────────────────────────────────────
+  function makeGlow(c) {
+    const s = document.createElement('canvas'); s.width = s.height = 64;
+    const g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, c); r.addColorStop(.18, c + 'cc'); r.addColorStop(.45, c + '38'); r.addColorStop(1, c + '00');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    return s;
+  }
+  function makeFloat() {
+    const k = scene.float;
+    return {
+      x: rnd(0, W), y: rnd(0, H), c: pick(scene.floatC), p: rnd(0, TAU), s: rnd(.6, 1.4),
+      r: k === 'snow' ? rnd(1.2, 3) : k === 'pollen' ? rnd(2, 4.2) : rnd(9, 17)
+    };
+  }
+  function paintGrid() {
+    grid.width = canvas.width; grid.height = canvas.height;
+    const g = grid.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = dotColor; g.beginPath();
+    for (let i = 0; i < N; i++) { g.moveTo(hx[i] + DOT_R, hy[i]); g.arc(hx[i], hy[i], DOT_R, 0, TAU); }
+    g.fill();
+  }
+  function setScene() {
+    scene = SCENES[root.getAttribute('data-theme') || 'cloud'] || SCENES.midnight;
+    dotColor = getComputedStyle(root).getPropertyValue('--dot').trim() || 'rgba(128,128,128,.12)';
+    // fewer on small screens, a little more on very wide ones
+    const f = small ? .45 : Math.min(1.5, Math.max(.8, W * H / 1e6));
+    glows = {};
+    if (scene.float === 'firefly') scene.floatC.forEach(c => { glows[c] = makeGlow(c); });
+    floats = Array.from({ length: Math.round(scene.floatN * f) }, makeFloat);
+    stars = Array.from({ length: Math.round((scene.stars || 0) * f) }, () => ({
+      x: rnd(0, W), y: rnd(0, H), r: rnd(.6, 1.7), c: pick(scene.starC), p: rnd(0, TAU), w: rnd(.6, 2), big: Math.random() < .1
+    }));
+    flyers = [];
+    nextShoot = t + 1.2; nextPlane = t + .6; nextBirds = t + 2.5;
+    paintGrid();
+  }
+  function resize() {
+    const b = canvas.getBoundingClientRect();
+    if (!b.width || !b.height) return;
+    left = b.left;
+    if (W === b.width && H === b.height && scene) return;
+    // phone address bars change only the height: keep the scene, just refit the grid
+    const keep = scene && W === b.width;
+    W = b.width; H = b.height; small = window.innerWidth <= 900;
+    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const cols = Math.ceil(W / GAP), rows = Math.ceil(H / GAP);
+    N = cols * rows;
+    hx = new Float32Array(N); hy = new Float32Array(N); ox = new Float32Array(N); oy = new Float32Array(N);
+    vx = new Float32Array(N); vy = new Float32Array(N); en = new Float32Array(N); hue = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      hx[i] = (i % cols) * GAP + GAP / 2; hy[i] = ((i / cols) | 0) * GAP + GAP / 2;
+      hue[i] = (Math.random() * 5) | 0;
+    }
+    if (keep) paintGrid(); else setScene();
   }
 
-  const pointsGeo = new THREE.BufferGeometry();
-  pointsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const pointsMat = new THREE.PointsMaterial({ color: 0xf2a93b, size: 1.5, transparent: true, opacity: 0.55 });
-  const points = new THREE.Points(pointsGeo, pointsMat);
-  scene.add(points);
-
-  const maxLines = COUNT * 4;
-  const linePositions = new Float32Array(maxLines * 2 * 3);
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x3ee6a8, transparent: true, opacity: 0.10 });
-  const lines = new THREE.LineSegments(lineGeo, lineMat);
-  scene.add(lines);
-
-  let mouseX = 0, mouseY = 0;
-  window.addEventListener('mousemove', (e) => { mouseX = (e.clientX / window.innerWidth - 0.5); mouseY = (e.clientY / window.innerHeight - 0.5); });
-
-  const LINK_DIST = 16;
-  function animateBg() {
-    if (getComputedStyle(canvas).display === 'none') { requestAnimationFrame(animateBg); return; }
-    const posAttr = pointsGeo.attributes.position;
-    for (let i = 0; i < COUNT; i++) {
-      posAttr.array[i * 3] += velocities[i].x;
-      posAttr.array[i * 3 + 1] += velocities[i].y;
-      posAttr.array[i * 3 + 2] += velocities[i].z;
-      if (Math.abs(posAttr.array[i * 3]) > RANGE) velocities[i].x *= -1;
-      if (Math.abs(posAttr.array[i * 3 + 1]) > RANGE * 0.7) velocities[i].y *= -1;
-      if (Math.abs(posAttr.array[i * 3 + 2]) > 20) velocities[i].z *= -1;
-    }
-    posAttr.needsUpdate = true;
-
-    let idx = 0;
-    for (let i = 0; i < COUNT && idx < maxLines; i++) {
-      for (let j = i + 1; j < COUNT && idx < maxLines; j++) {
-        const dx = posAttr.array[i*3] - posAttr.array[j*3];
-        const dy = posAttr.array[i*3+1] - posAttr.array[j*3+1];
-        const dz = posAttr.array[i*3+2] - posAttr.array[j*3+2];
-        const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
-        if (d < LINK_DIST) {
-          const li2 = idx * 6;
-          linePositions[li2] = posAttr.array[i*3]; linePositions[li2+1] = posAttr.array[i*3+1]; linePositions[li2+2] = posAttr.array[i*3+2];
-          linePositions[li2+3] = posAttr.array[j*3]; linePositions[li2+4] = posAttr.array[j*3+1]; linePositions[li2+5] = posAttr.array[j*3+2];
-          idx++;
+  // ── dot grid ───────────────────────────────────────────────────
+  function drawDots(dt) {
+    ctx.drawImage(grid, 0, 0, W, H);
+    ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * Math.min(1, dt * 6);
+    const ease = Math.min(1, dt * 9), live = [];
+    for (let i = 0; i < N; i++) {
+      let tx = 0, ty = 0, e = 0;
+      if (ptr.k > .01) {
+        const dx = hx[i] - ptr.x, dy = hy[i] - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 < REACH * REACH) {
+          const d = Math.sqrt(d2) || 1, f = (1 - d / REACH) * ptr.k;
+          tx += dx / d * f * PUSH; ty += dy / d * f * PUSH; e = f;
         }
       }
+      for (const r of ripples) {
+        const dx = hx[i] - r.x, dy = hy[i] - r.y, d = Math.sqrt(dx * dx + dy * dy) || 1, off = Math.abs(d - r.r);
+        if (off < 46) {
+          const f = (1 - off / 46) * r.a;
+          tx += dx / d * f * 13; ty += dy / d * f * 13; if (f > e) e = f;
+        }
+      }
+      if (!e && en[i] < .01 && Math.abs(ox[i]) + Math.abs(oy[i]) + Math.abs(vx[i]) + Math.abs(vy[i]) < .1) {
+        ox[i] = oy[i] = vx[i] = vy[i] = en[i] = 0; continue;
+      }
+      vx[i] += ((tx - ox[i]) * 170 - vx[i] * 15) * dt; vy[i] += ((ty - oy[i]) * 170 - vy[i] * 15) * dt;
+      ox[i] += vx[i] * dt; oy[i] += vy[i] * dt; en[i] += (e - en[i]) * ease;
+      live.push(i);
     }
-    lineGeo.setDrawRange(0, idx * 2);
-    lineGeo.attributes.position.needsUpdate = true;
-
-    camera.position.x += (mouseX * 14 - camera.position.x) * 0.03;
-    camera.position.y += (-mouseY * 10 - camera.position.y) * 0.03;
-    camera.lookAt(0, 0, 0);
-
-    renderer.render(scene, camera);
-    requestAnimationFrame(animateBg);
+    // lift the resting dot out of its cell, then draw it where it is now
+    for (const i of live) ctx.clearRect(hx[i] - 3, hy[i] - 3, 6, 6);
+    for (const i of live) {
+      const x = hx[i] + ox[i], y = hy[i] + oy[i], e = Math.min(1, en[i]);
+      ctx.globalAlpha = 1 - e; ctx.fillStyle = dotColor;
+      ctx.beginPath(); ctx.arc(x, y, DOT_R, 0, TAU); ctx.fill();
+      ctx.globalAlpha = Math.min(.9, e * 1.5); ctx.fillStyle = scene.dots[hue[i]];
+      ctx.beginPath(); ctx.arc(x, y, DOT_R + e * 2.6, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const r of ripples) { r.r += 520 * dt; r.a = Math.max(0, 1 - r.r / r.max); }
+    ripples = ripples.filter(r => r.a > 0);
   }
-  animateBg();
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-})();
-
-// ══════════════════════════════════════════════════════════════
-// THREE.JS — SIDEBAR ROTATING WIREFRAME
-// ══════════════════════════════════════════════════════════════
-(function initSideScene() {
-  const canvas = document.getElementById('side-canvas');
-  if (!canvas || typeof THREE === 'undefined') return;
-  const parent = canvas.parentElement;
-  const w = parent.clientWidth, h = parent.clientHeight;
-
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(w, h);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
-  camera.position.set(0, 0, 9);
-
-  const geo = new THREE.IcosahedronGeometry(3.2, 1);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xf2a93b, wireframe: true, transparent: true, opacity: 0.2 });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(2.5, -0.6, -2);
-  scene.add(mesh);
-
-  const geo2 = new THREE.OctahedronGeometry(1.15, 0);
-  const mat2 = new THREE.MeshBasicMaterial({ color: 0x3ee6a8, wireframe: true, transparent: true, opacity: 0.16 });
-  const mesh2 = new THREE.Mesh(geo2, mat2);
-  mesh2.position.set(-2.3, 2, -1);
-  scene.add(mesh2);
-
-  let mx = 0, my = 0;
-  window.addEventListener('mousemove', (e) => {
-    mx = (e.clientX / window.innerWidth - 0.5);
-    my = (e.clientY / window.innerHeight - 0.5);
-  });
-
-  function animateSide() {
-    if (getComputedStyle(canvas).display === 'none') { requestAnimationFrame(animateSide); return; }
-    mesh.rotation.x += 0.003;
-    mesh.rotation.y += 0.004;
-    mesh2.rotation.x -= 0.002;
-    mesh2.rotation.y += 0.003;
-    camera.position.x += (mx * 1.5 - camera.position.x) * 0.02;
-    camera.position.y += (-my * 1.5 - camera.position.y) * 0.02;
-    camera.lookAt(0, 0, 0);
-    renderer.render(scene, camera);
-    requestAnimationFrame(animateSide);
+  // ── sky ────────────────────────────────────────────────────────
+  function drawStars() {
+    for (const s of stars) {
+      const tw = .5 + .5 * Math.sin(t * s.w + s.p);
+      ctx.globalAlpha = .2 + tw * .65; ctx.fillStyle = s.c; ctx.beginPath();
+      if (s.big) {                                   // four-point cartoon sparkle
+        const R = 4 + tw * 3, q = R * .22;
+        ctx.moveTo(s.x, s.y - R); ctx.quadraticCurveTo(s.x + q * .4, s.y - q * .4, s.x + R, s.y);
+        ctx.quadraticCurveTo(s.x + q * .4, s.y + q * .4, s.x, s.y + R); ctx.quadraticCurveTo(s.x - q * .4, s.y + q * .4, s.x - R, s.y);
+        ctx.quadraticCurveTo(s.x - q * .4, s.y - q * .4, s.x, s.y - R);
+      } else ctx.arc(s.x, s.y, s.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
-  animateSide();
+  function drawFloats(dt) {
+    const kind = scene.float;
+    for (const f of floats) {
+      const sway = Math.sin(t * .6 * f.s + f.p);
+      if (kind === 'snow') { f.x += (sway * 10 + 5) * dt; f.y += (14 + f.r * 9) * dt; }
+      else if (kind === 'pollen') { f.x += (9 + sway * 9) * f.s * dt; f.y -= (6 + sway * 5) * f.s * dt; }
+      else { f.x += Math.cos(t * .5 * f.s + f.p) * 20 * dt; f.y += Math.sin(t * .7 * f.s + f.p * 2) * 16 * dt; }
+      if (ptr.k > .01) {                             // drift away from the cursor
+        const dx = f.x - ptr.x, dy = f.y - ptr.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 120) { const p = (1 - d / 120) * 110 * ptr.k * dt; f.x += dx / d * p; f.y += dy / d * p; }
+      }
+      const m = 20;
+      if (f.x > W + m) f.x = -m; else if (f.x < -m) f.x = W + m;
+      if (f.y > H + m) f.y = -m; else if (f.y < -m) f.y = H + m;
+      if (kind === 'firefly') {
+        ctx.globalAlpha = .12 + .88 * Math.pow(.5 + .5 * Math.sin(t * 1.3 * f.s + f.p * 3), 2);
+        ctx.drawImage(glows[f.c], f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      } else {
+        ctx.globalAlpha = kind === 'snow' ? .5 : .55 + .2 * sway;
+        ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function spawn() {
+    if (scene.shoot && t > nextShoot) {
+      nextShoot = t + scene.shoot * rnd(.6, 1.4) * (small ? 1.6 : 1);
+      const a = rnd(.35, .6), v = rnd(520, 760);
+      flyers.push({ k: 'shoot', x: rnd(W * .1, W * .8), y: rnd(0, H * .3), vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: rnd(.7, 1.1), c: pick(scene.starC) });
+    }
+    if (scene.plane && t > nextPlane) {
+      nextPlane = t + scene.plane * rnd(.8, 1.3) * (small ? 1.6 : 1);
+      const d = Math.random() < .5 ? 1 : -1;
+      flyers.push({ k: 'plane', d, x: d > 0 ? -40 : W + 40, y0: rnd(H * .14, H * .42), v: rnd(95, 130), p: rnd(0, TAU), c: pick(scene.floatC), trail: [], age: 0 });
+    }
+    if (scene.birds && t > nextBirds) {
+      nextBirds = t + scene.birds * rnd(.8, 1.3) * (small ? 1.6 : 1);
+      const d = Math.random() < .5 ? 1 : -1, y = rnd(H * .12, H * .34), v = rnd(48, 66), n = small ? 2 : 3 + (Math.random() * 2 | 0);
+      for (let i = 0; i < n; i++) flyers.push({ k: 'bird', d, x: (d > 0 ? -20 : W + 20) - d * i * 30, y0: y + (i % 2 ? 1 : -1) * i * 9, v, p: i * .9, s: rnd(.8, 1.1), age: 0 });
+    }
+  }
+  function drawFlyers(dt) {
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const f of flyers) {
+      f.age += dt;
+      if (f.k === 'shoot') {
+        f.x += f.vx * dt; f.y += f.vy * dt;
+        const k = Math.sin(Math.min(1, f.age / f.life) * Math.PI), tx = f.x - f.vx * .17 * k, ty = f.y - f.vy * .17 * k;
+        const g = ctx.createLinearGradient(f.x, f.y, tx, ty);
+        g.addColorStop(0, f.c); g.addColorStop(1, f.c + '00');
+        ctx.globalAlpha = k; ctx.strokeStyle = g; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, 2.2, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1; f.dead = f.age > f.life;
+      } else if (f.k === 'plane') {
+        f.x += f.v * f.d * dt;
+        const y = f.y0 + Math.sin(f.age * .9 + f.p) * 26, slope = Math.cos(f.age * .9 + f.p) * 26 * .9 / f.v;
+        const q = f.trail[f.trail.length - 1];
+        if (!q || Math.abs(q.x - f.x) > 12) { f.trail.push({ x: f.x, y }); if (f.trail.length > 16) f.trail.shift(); }
+        ctx.fillStyle = scene.ink;
+        f.trail.forEach((s, i) => { if (Math.abs(s.x - f.x) > 24) { ctx.globalAlpha = i / 16 * .4; ctx.beginPath(); ctx.arc(s.x, s.y, 1.5, 0, TAU); ctx.fill(); } });
+        ctx.globalAlpha = .9;
+        ctx.save(); ctx.translate(f.x, y); ctx.scale(f.d, 1); ctx.rotate(Math.atan(slope));
+        ctx.strokeStyle = scene.ink; ctx.lineWidth = 2;
+        ctx.fillStyle = f.c; ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-9, 3); ctx.lineTo(-7, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-17, -11); ctx.lineTo(-9, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore(); ctx.globalAlpha = 1;
+        f.dead = f.d > 0 ? f.x > W + 240 : f.x < -240;
+      } else {
+        f.x += f.v * f.d * dt;
+        const y = f.y0 + Math.sin(f.age * .8 + f.p) * 8, w = Math.sin(f.age * 7 + f.p) * 5, s = f.s;
+        ctx.globalAlpha = .6; ctx.strokeStyle = scene.ink; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(f.x - 10 * s, y - w * s);
+        ctx.quadraticCurveTo(f.x - 5 * s, y - 5 * s - w * .4, f.x, y);
+        ctx.quadraticCurveTo(f.x + 5 * s, y - 5 * s - w * .4, f.x + 10 * s, y - w * s);
+        ctx.stroke(); ctx.globalAlpha = 1;
+        f.dead = f.d > 0 ? f.x > W + 180 : f.x < -180;
+      }
+    }
+    flyers = flyers.filter(f => !f.dead);
+  }
 
-  window.addEventListener('resize', () => {
-    const nw = parent.clientWidth, nh = parent.clientHeight;
-    camera.aspect = nw / nh;
-    camera.updateProjectionMatrix();
-    renderer.setSize(nw, nh);
-  });
+  // ── loop: runs only while the tab is visible and motion is allowed ──
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.033, Math.max(0, (now - last) / 1000)); last = now; t += dt;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawDots(dt); drawStars(); drawFloats(dt); spawn(); drawFlyers(dt);
+  }
+  function sync() {
+    const run = !document.hidden && !still.matches;
+    root.classList.toggle('sky-on', !still.matches);   // off = the plain CSS dots show instead
+    if (run && !raf) { resize(); last = performance.now(); raf = requestAnimationFrame(frame); }
+    else if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    ptr.x = e.clientX - left; ptr.y = e.clientY; ptr.on = ptr.x > 0;
+  }, { passive: true });
+  root.addEventListener('pointerleave', () => { ptr.on = false; });
+  window.addEventListener('click', (e) => {
+    if (!raf || !e.detail || e.clientX < left) return;  // detail 0 = keyboard click, no position
+    if (ripples.length > 3) ripples.shift();
+    ripples.push({ x: e.clientX - left, y: e.clientY, r: 0, a: 1, max: small ? 340 : 520 });
+  }, { passive: true });
+  window.addEventListener('resize', () => { if (raf) resize(); });
+  document.addEventListener('visibilitychange', sync);
+  if (still.addEventListener) still.addEventListener('change', sync);
+  let theme = root.getAttribute('data-theme');          // auto mode re-applies the same theme every 5 min: ignore that
+  new MutationObserver(() => {
+    const now = root.getAttribute('data-theme');
+    if (now !== theme) { theme = now; if (scene) setScene(); }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  sync();
 })();
 
 // ══════════════════════════════════════════════════════════════
