@@ -2334,7 +2334,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
           <div class="exp-hl"><span>Web</span><span>Mobile</span><span>Desktop</span><span>CLI</span></div>
           <div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-react"/></svg>React Native</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-springboot"/></svg>Spring Boot</span><span class="chip"><svg aria-hidden="true"><use href="#sk-googleplay"/></svg>Google Play</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-githubactions"/></svg>GitHub Actions</span></div>
           <ul class="exp-list">
-            <li>Designed, built and shipped <b data-proj-count>17</b> full-stack projects across web, mobile, desktop and CLI.</li>
+            <li>Designed, built and shipped <b data-proj-count>18</b> full-stack projects across web, mobile, desktop and CLI.</li>
             <li>Published apps to Google Play and the Microsoft Store, with privacy policies and self-hosted download options.</li>
             <li>Run self-hosted VPS deployments with Nginx and GitHub Actions auto-deploy, including this portfolio.</li>
           </ul>
@@ -2898,6 +2898,23 @@ const PROJECTS = [
     ],
     stack: ['Node.js','Express','SMTP','Redis','Socket.IO','Nginx','GitHub Actions'],
     links: [{label:'LIVE DEMO', icon:'demo', url:'https://tempmail.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/dabba-mail'}]
+  },
+  {
+    name: 'Chipka Do', num: '18', type: 'Web App',
+    deployed: { status: true, label: 'LIVE ON VPS' },
+    tagline: 'Share Code &amp; Error Logs Without Sharing Your Passwords · Node.js + Redis',
+    desc: 'A paste-sharing site for developers. It finds passwords, API keys, emails and phone numbers in the browser before anything is uploaded and hides them in one click. Error logs open with the main error on top, and every paste deletes itself. No sign-up.',
+    features: [
+      'Secret finder for AWS, Google, GitHub, Stripe and Razorpay keys, database links, login tokens, Aadhaar, PAN and card numbers — the same code runs in the browser and on the server',
+      'Error log view — picks out the main error, links to the first line of your own code and folds library lines',
+      'JSON as a tree, Markdown as a page, and two versions compared side by side with changed words marked',
+      'Works from any terminal — curl uploads a file, secrets are hidden on the server, and a link comes back',
+      'One-read pastes that open only on a tap, so a chat app\'s link preview can\'t delete them, with an atomic delete so only one reader wins',
+      'Password-protected pastes encrypted with AES-256-GCM before they reach Redis',
+      'Colouring and comparing run in a Web Worker, so a 14,000-line paste doesn\'t freeze the page'
+    ],
+    stack: ['Node.js','Express','Redis','JavaScript','Web Workers','Nginx','GitHub Actions'],
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://chipkado.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/chipka-do'}]
   }
 ];
 
