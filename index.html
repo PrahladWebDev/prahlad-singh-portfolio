@@ -2334,7 +2334,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
           <div class="exp-hl"><span>Web</span><span>Mobile</span><span>Desktop</span><span>CLI</span></div>
           <div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-react"/></svg>React Native</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-springboot"/></svg>Spring Boot</span><span class="chip"><svg aria-hidden="true"><use href="#sk-googleplay"/></svg>Google Play</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-githubactions"/></svg>GitHub Actions</span></div>
           <ul class="exp-list">
-            <li>Designed, built and shipped <b data-proj-count>18</b> full-stack projects across web, mobile, desktop and CLI.</li>
+            <li>Designed, built and shipped <b data-proj-count>19</b> full-stack projects across web, mobile, desktop and CLI.</li>
             <li>Published apps to Google Play and the Microsoft Store, with privacy policies and self-hosted download options.</li>
             <li>Run self-hosted VPS deployments with Nginx and GitHub Actions auto-deploy, including this portfolio.</li>
           </ul>
@@ -2915,6 +2915,23 @@ const PROJECTS = [
     ],
     stack: ['Node.js','Express','Redis','JavaScript','Web Workers','Nginx','GitHub Actions'],
     links: [{label:'LIVE DEMO', icon:'demo', url:'https://chipkado.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/chipka-do'}]
+  },
+  {
+    name: 'Chor Police Live', num: '19', type: 'Web App',
+    deployed: { status: true, label: 'LIVE ON VPS' },
+    tagline: 'Raja Mantri Chor Sipahi on a Live Video Call · Vue 3 + WebRTC + Socket.IO',
+    desc: 'The Indian chit game, played with friends on live video. One player makes a room and shares the link on WhatsApp, four people join with no sign-up or app, and the Sipahi has 30 seconds to catch the Chor by watching faces.',
+    features: [
+      'Live video between all four players over WebRTC, with Socket.IO carrying the connection set-up and reconnecting without dropping anyone',
+      'Own TURN server (coturn) with short-lived logins, so players on Jio and Airtel mobile data still get video',
+      'The server runs every round and timer and sends each player only their own chit, so nobody can find the Chor in devtools',
+      'Refresh or lose network mid-round and you get your seat and chit back; the timer pauses if the Sipahi drops',
+      'A 5-second clip of every reveal, recorded in the browser as MP4 so it can be shared straight to WhatsApp',
+      'Room links open with a preview card on WhatsApp, and every sound is made in the browser with the Web Audio API',
+      'Rooms kept in Redis with automatic expiry and rate limits on room creation'
+    ],
+    stack: ['Vue 3','Node.js','Express','Socket.IO','WebRTC','Redis','Tailwind CSS','Nginx','GitHub Actions'],
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://chorpolice.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/chor-police-live'}]
   }
 ];
 
