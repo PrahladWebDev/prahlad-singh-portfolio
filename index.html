@@ -2593,7 +2593,8 @@ const ICO = {
 const PLAY_STORE = {
   gathalok: 'https://play.google.com/store/apps/details?id=com.gathalok.app&hl=en_IN',
   wardrobe: 'https://play.google.com/store/apps/details?id=com.wardrobemanager.app&hl=en_IN',
-  randompick: 'https://play.google.com/store/apps/details?id=com.prahlad.randompick&hl=en_IN'
+  randompick: 'https://play.google.com/store/apps/details?id=com.prahlad.randompick&hl=en_IN',
+  dabbamail: ''   // in closed testing: paste the Play Store URL once it is public
 };
 const MS_STORE = {
   gathalok: 'https://apps.microsoft.com/detail/9PP0R2RCS99W',
@@ -2897,7 +2898,7 @@ const PROJECTS = [
       'Receive-only by design, so it can\'t relay spam; reserved names, per-IP limits and owner-only abuse tools'
     ],
     stack: ['Node.js','Express','SMTP','Redis','Socket.IO','Nginx','GitHub Actions'],
-    links: [{label:'LIVE DEMO', icon:'demo', url:'https://tempmail.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/dabba-mail'}]
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://tempmail.prahladsingh.in/'}, {label:'PLAY STORE · COMING SOON', icon:'playstore', url: PLAY_STORE.dabbamail}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/dabba-mail'}]
   },
   {
     name: 'Chipka Do', num: '18', type: 'Web App',
@@ -3161,6 +3162,8 @@ const STORE_APPS = [
     desc:'Track everything you own and get outfit suggestions based on real weather — so “I have nothing to wear” stops being true.' },
   { name:'Random Person Picker', cat:'Utilities', platform:'android', format:'Google Play', req:'Android', icon:'/store/randompick.webp', tile:'#6C5CE7', priv:'/randompick/privacy-policy/', url:PLAY_STORE.randompick, external:true, tagline:'Let fate pick for you',
     desc:'Add people with a photo, shuffle, and let the app randomly pick a winner — great for chores, raffles and group decisions.' },
+  { name:'Dabba Mail', cat:'Developer Tools', platform:'android', format:'Google Play', req:'Android', icon:'/store/dabba-mail.webp', tile:'#0d1424', url:PLAY_STORE.dabbamail, external:true, tagline:'Throwaway inboxes, instantly',
+    desc:'Disposable email inboxes for testing sign-up emails and OTPs — mail shows up live and is deleted after 7 days.' },
 ];
 const STORE_CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
 const STORE_DL = '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
@@ -3186,7 +3189,7 @@ function renderStore() {
       </div>
       <p class="sc-desc">${a.desc}</p>
       <div class="sc-foot">
-        <span class="sc-meta"><a href="${a.priv}" target="_blank" rel="noopener">Privacy policy</a></span>
+        <span class="sc-meta">${a.priv ? `<a href="${a.priv}" target="_blank" rel="noopener">Privacy policy</a>` : ''}</span>
         ${a.url
           ? (a.external
             ? `<a class="get-btn" href="${a.url}" target="_blank" rel="noopener">${STORE_DL}GET ON ${a.format.toUpperCase()}</a>`
