@@ -2350,7 +2350,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
           <div class="exp-hl"><span>Web</span><span>Mobile</span><span>Desktop</span><span>CLI</span></div>
           <div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-react"/></svg>React Native</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-springboot"/></svg>Spring Boot</span><span class="chip"><svg aria-hidden="true"><use href="#sk-googleplay"/></svg>Google Play</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-githubactions"/></svg>GitHub Actions</span></div>
           <ul class="exp-list">
-            <li>Designed, built and shipped <b data-proj-count>19</b> full-stack projects across web, mobile, desktop and CLI.</li>
+            <li>Designed, built and shipped <b data-proj-count>20</b> full-stack projects across web, mobile, desktop and CLI.</li>
             <li>Published apps to Google Play and the Microsoft Store, with privacy policies and self-hosted download options.</li>
             <li>Run self-hosted VPS deployments with Nginx and GitHub Actions auto-deploy, including this portfolio.</li>
           </ul>
@@ -2949,6 +2949,23 @@ const PROJECTS = [
     ],
     stack: ['Vue 3','Node.js','Express','Socket.IO','WebRTC','Redis','Tailwind CSS','Nginx','GitHub Actions'],
     links: [{label:'LIVE DEMO', icon:'demo', url:'https://chorpolice.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/chor-police-live'}]
+  },
+  {
+    name: 'Ansuljhi', num: '20', type: 'Web App',
+    deployed: { status: true, label: 'LIVE ON VPS' },
+    tagline: 'The World\'s Unsolved Files · Next.js 16 + MongoDB',
+    desc: 'Ansuljhi means unsolved. It is an archive of mysteries from India and around the world (Roopkund, Kuldhara, Dyatlov Pass, Roswell and more), each written up as a case file where every statement is marked as a fact, a witness account, a theory or speculation.',
+    features: [
+      'Every statement carries a label (fact, witness, theory or speculation) and a numbered link to its source; one switch hides everything that isn\'t a checked fact',
+      'An evidence board of pinned slips tied with red thread, laid out by its own algorithm so threads stay short and rarely cross, and the same case always opens with the same board',
+      'Readers pick a theory before and after reading the file; totals stay hidden until they have decided, then show how minds changed',
+      'A home page shaped like a record room: bundles of files tied in cloth on a steel rack, lit by torchlight',
+      'Each case gets its own engraving-style cover drawn in code from its name, so a new case never needs artwork',
+      'New cases come in as JSON, are checked with Zod and land as drafts; pictures are found on Wikimedia Commons and resized with Sharp; an admin publishes them',
+      'Admin login with bcrypt and JWT, a share image for every case, sitemap, and CI that checks every case file before it deploys'
+    ],
+    stack: ['Next.js','React 19','MongoDB','Mongoose','Zod','Sharp','JWT','Nginx','GitHub Actions'],
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://ansuljhi.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/ansuljhi'}]
   }
 ];
 
