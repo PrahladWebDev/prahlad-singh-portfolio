@@ -30,7 +30,7 @@ const DATA_FILE = path.join(DATA_DIR, 'store.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 // ───────────────────────── persistence (tiny JSON file) ─────────────────────────
-let store = { waves: 0, guestbook: [], countries: {}, likes: {}, sections: {}, artViews: {}, artViewers: {}, game: { plays: 0, best: 0, hist: [] } };
+let store = { waves: 0, guestbook: [], countries: {}, likes: {}, sections: {}, artViews: {}, artViewers: {}, game: { plays: 0, best: 0, hist: [] }, ghBadges: { at: 0, items: [] } };
 try {
   const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
   store.waves = Number(raw.waves) || 0;
@@ -40,6 +40,7 @@ try {
   store.sections = raw.sections && typeof raw.sections === 'object' ? raw.sections : {};
   store.artViews = raw.artViews && typeof raw.artViews === 'object' ? raw.artViews : {};        // slug -> unique view count
   store.artViewers = raw.artViewers && typeof raw.artViewers === 'object' ? raw.artViewers : {}; // slug -> [hashed visitor keys] (no raw IPs)
+  if (raw.ghBadges && Array.isArray(raw.ghBadges.items)) store.ghBadges = { at: Number(raw.ghBadges.at) || 0, items: raw.ghBadges.items };
   if (raw.game && typeof raw.game === 'object') store.game = { plays: Number(raw.game.plays) || 0, best: Number(raw.game.best) || 0, hist: Array.isArray(raw.game.hist) ? raw.game.hist.map((n) => Number(n) || 0) : [] };
 } catch (_) { /* first run */ }
 
@@ -364,6 +365,60 @@ app.post('/api/likes/:slug', limit('like', 30, 60e3), (req, res) => {
   store.likes[slug] = (store.likes[slug] || 0) + 1;
   saveSoon();
   res.json({ ok: true, slug, likes: store.likes[slug] });
+});
+
+// ───────────────────────── GitHub achievements ─────────────────────────
+// GitHub has no API for achievement badges, so read them from the public profile page. Only badges GitHub really
+// shows are returned. Refreshed every 6 hours; if GitHub is unreachable the last good list is kept.
+const GH_USER = 'PrahladWebDev';
+const GH_PROFILE_URL = process.env.GH_PROFILE_URL || `https://github.com/${GH_USER}`;
+const GH_BADGE_TTL = 6 * 3600e3;
+const GH_BADGE_RETRY = 15 * 60e3;
+let ghBadgeTriedAt = 0;
+let ghBadgeJob = null;
+
+function parseGhBadges(html) {
+  const found = new Map();
+  const re = /<a\b[^>]*\bhref="[^"]*[?&](?:amp;)?achievement=([a-z0-9-]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+  for (const [, rawSlug, inner] of html.matchAll(re)) {
+    const slug = rawSlug.toLowerCase();
+    const name = (/alt="Achievement: ([^"<>]{1,60})"/i.exec(inner) || [])[1];
+    const image = (/src="(https:\/\/github\.githubassets\.com\/[\w./-]+)"/i.exec(inner) || [])[1];
+    if (!name || !image || found.has(slug)) continue;        // the page lists each badge twice (desktop + mobile)
+    const tier = (/>\s*x(\d{1,2})\s*</i.exec(inner) || [])[1];
+    found.set(slug, { slug, name, image, tier: tier ? Number(tier) : 1 });
+  }
+  return [...found.values()].slice(0, 20);
+}
+
+function refreshGhBadges() {
+  const now = Date.now();
+  if (ghBadgeJob) return ghBadgeJob;
+  if (now - store.ghBadges.at < GH_BADGE_TTL || now - ghBadgeTriedAt < GH_BADGE_RETRY) return Promise.resolve();
+  ghBadgeTriedAt = now;
+  ghBadgeJob = (async () => {
+    try {
+      const r = await fetch(GH_PROFILE_URL, { headers: { 'User-Agent': 'prahladsingh.in portfolio', Accept: 'text/html' }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const items = parseGhBadges(await r.text());
+      // Badges aren't lost, so an empty result means the page changed: keep what we have.
+      if (!items.length && store.ghBadges.items.length) throw new Error('no badges found on the page');
+      store.ghBadges = { at: Date.now(), items };
+      saveSoon();
+    } catch (e) {
+      console.error('github achievements refresh failed:', e.message);
+    } finally {
+      ghBadgeJob = null;
+    }
+  })();
+  return ghBadgeJob;
+}
+
+app.get('/api/github/achievements', async (_req, res) => {
+  const job = refreshGhBadges();
+  if (!store.ghBadges.items.length) await job;                // first ever load waits; later ones refresh in the background
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json({ ok: true, items: store.ghBadges.items });
 });
 
 // ───────────────────────── section popularity + private stats page ─────────────────────────

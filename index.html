@@ -686,6 +686,21 @@ html[lang] .cmdk-item mark { color: var(--purple); }
 .gh-heat-note { font-family: var(--mono); font-size: 11px; color: var(--muted); padding: 6px 0; }
 .gh-heat-note a { color: var(--accent); }
 @media (max-width: 560px) { .gh-heat { padding: 14px 14px 12px; } }
+/* GitHub achievement badges */
+.gh-badges { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 18px 20px; margin: 0 0 22px; }
+.gh-badges[hidden] { display: none; }
+.gh-badges-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 16px; }
+.gh-badges-head a { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.gh-badges-head a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.gh-badge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.gh-badge { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--text); text-decoration: none; transition: transform .2s; }
+.gh-badge:hover { transform: translateY(-3px); }
+.gh-badge-pic { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+.gh-badge-pic img { width: 60px; height: 60px; display: block; }
+.gh-badge-tier { position: absolute; right: -4px; bottom: -2px; padding: 1px 7px; border-radius: 20px; background: var(--panel-2); border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--text); }
+.gh-badge-name { display: block; font-family: var(--display); font-size: 14px; font-weight: 700; }
+.gh-badge-how { display: block; font-size: 11.5px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
+@media (max-width: 560px) { .gh-badges { padding: 14px; } .gh-badge-list { grid-template-columns: 1fr; } }
 #section-github .gh-summary { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin: 24px 0 12px; }
 #section-github .gh-summary .gh-stat { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; background: var(--panel); }
 #section-github .gh-summary .gh-stat .gh-num { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--text); }
@@ -1530,6 +1545,7 @@ html[lang] #section-github .gh-summary .gh-stat:nth-child(5n+3) { background: va
 html[lang] #section-github .gh-summary .gh-stat:nth-child(5n+4) { background: var(--butter); }
 html[lang] #section-github .gh-summary .gh-stat:nth-child(5n)   { background: var(--lilac); }
 html[lang] #section-github .gh-summary .gh-stat .gh-label { color: var(--on-pastel); font-weight: 800; font-size: 9.5px; }
+html[lang] .gh-badges { border: 3px solid var(--ink); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 html[lang] .gh-heat { border: 3px solid var(--ink); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 html[lang] .gh-grid i, html[lang] .gh-legend i { border-radius: 4px; }
 html[lang] .gh-skel i { background: linear-gradient(90deg,var(--card) 25%,var(--panel-2) 50%,var(--card) 75%); background-size: 200% 100%; border: 2.5px solid var(--line-strong); border-radius: 18px; }
@@ -3953,6 +3969,47 @@ async function renderGhHeatmap() {
   }
 }
 
+// ── GITHUB ACHIEVEMENTS ──────────────────────────────────────────
+// Comes from our own API, which reads the badges GitHub shows on the public profile.
+// New badges and tiers appear by themselves; if there are none, the card stays hidden.
+const GH_BADGE_HOW = {
+  'pull-shark': 'Got pull requests merged',
+  'quickdraw': 'Closed an issue or pull request within 5 minutes',
+  'yolo': 'Merged a pull request without a review',
+  'pair-extraordinaire': 'Co-authored a merged pull request',
+  'starstruck': 'Built a repository with 16+ stars',
+  'galaxy-brain': 'Gave accepted answers in discussions',
+  'public-sponsor': 'Sponsors open source work',
+  'arctic-code-vault-contributor': 'Code stored in the Arctic Code Vault',
+};
+async function renderGhBadges() {
+  const box = document.getElementById('gh-badges');
+  if (!box) return;
+  try {
+    const r = await fetch('/api/github/achievements');
+    const items = r.ok ? (await r.json()).items : [];
+    if (!Array.isArray(items) || !items.length) return;
+    const safe = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const all = 'https://github.com/PrahladWebDev?tab=achievements';
+    box.innerHTML = `
+      <div class="gh-badges-head">
+        <span class="gh-heat-title">Achievements (${items.length})</span>
+        <a href="${all}" target="_blank" rel="noopener">See them on GitHub ↗</a>
+      </div>
+      <ul class="gh-badge-list">
+        ${items.map(b => `
+          <li><a class="gh-badge" href="${all}&achievement=${encodeURIComponent(b.slug)}" target="_blank" rel="noopener">
+            <span class="gh-badge-pic">
+              <img src="${safe(b.image)}" alt="" width="60" height="60" loading="lazy" onerror="this.style.visibility='hidden'">
+              ${b.tier > 1 ? `<span class="gh-badge-tier">x${Number(b.tier)}</span>` : ''}
+            </span>
+            <span><span class="gh-badge-name">${safe(b.name)}</span>${GH_BADGE_HOW[b.slug] ? `<span class="gh-badge-how">${GH_BADGE_HOW[b.slug]}</span>` : ''}</span>
+          </a></li>`).join('')}
+      </ul>`;
+    box.hidden = false;
+  } catch (e) { /* card stays hidden */ }
+}
+
 async function fetchFullGitHub() {
   const container = document.getElementById('github-full-content');
   try {
@@ -4003,6 +4060,7 @@ async function fetchFullGitHub() {
       <div class="gh-line">▸ ${recentRepos} repo${recentRepos === 1 ? '' : 's'} updated in the last 90 days · last push ${lastPushTxt}</div>
 
       <div class="gh-heat" id="gh-heat"><div class="gh-heat-note">Loading contribution graph…</div></div>
+      <div class="gh-badges" id="gh-badges" hidden></div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:8px 0 20px;">
         <div style="font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;">Top Languages</div>
@@ -4035,6 +4093,7 @@ async function fetchFullGitHub() {
       </div>
     `;
     renderGhHeatmap();
+    renderGhBadges();
   } catch (err) {
     container.innerHTML = `<div class="gh-fail"><div>⚡ GitHub is taking a break (rate limit or network).</div><div class="gh-fail-actions"><button class="btn" type="button" onclick="retryGitHub()">Retry</button><a class="btn primary" href="https://github.com/PrahladWebDev" target="_blank" rel="noopener">Open GitHub profile</a></div></div>`;
   }
