@@ -448,11 +448,14 @@ overflow: hidden;
 .at-eyebrow { font-family: var(--mono); font-size: 9.5px; letter-spacing: 2.5px; color: var(--accent); }
 .at-all { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--muted); text-decoration: none; }
 .at-all:hover { color: var(--accent); }
-.at-item { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px dashed var(--line); padding: 11px 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
+.at-item { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px dashed var(--line); padding: 11px 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; text-decoration: none; }
 .at-item:first-child { border-top: 0; }
 .at-item .at-cv { width: 76px; height: 46px; flex: none; border-radius: 12px; object-fit: cover; display: block; border: 1px solid var(--line-strong); background: var(--panel-2); }
 .at-item .at-cv.ph { display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--accent); }
 .at-item .at-t { flex: 1; font-weight: 600; font-size: 14px; line-height: 1.4; }
+.at-src { display: block; width: fit-content; margin-bottom: 3px; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
+.at-src.gathalok { color: color-mix(in srgb, #e08a1e 75%, var(--text)); } .at-src.ansuljhi { color: color-mix(in srgb, #d8453b 75%, var(--text)); }
+.at-mores { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 10px; }
 .at-item .at-m { font-family: var(--mono); font-size: 10px; color: var(--faint); white-space: nowrap; }
 .at-item .at-go { color: var(--accent); transition: transform .2s; }
 .at-item:hover .at-t { color: var(--accent); } .at-item:hover .at-go { transform: translateX(3px); }
@@ -2068,7 +2071,11 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
       <div class="art-teaser reveal" id="art-teaser" hidden>
         <div class="at-head"><span class="at-eyebrow">FROM THE JOURNAL</span><a class="at-all" href="/articles" onclick="go('articles', document.getElementById('nav-articles'));return false;">All articles →</a></div>
         <div class="at-list" id="at-list"></div>
-        <a class="at-more" href="/articles" onclick="go('articles', document.getElementById('nav-articles'));return false;">Read more articles <span aria-hidden="true">→</span></a>
+        <div class="at-mores">
+          <a class="at-more" href="/articles" onclick="go('articles', document.getElementById('nav-articles'));return false;">More articles <span aria-hidden="true">→</span></a>
+          <a class="at-more" href="https://gathalok.prahladsingh.in/explore" target="_blank" rel="noopener">More folklore on GathaLok <span aria-hidden="true">↗</span></a>
+          <a class="at-more" href="https://ansuljhi.prahladsingh.in/files" target="_blank" rel="noopener">More mysteries on Ansuljhi <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
 
       <div class="about-hero reveal">
@@ -5080,16 +5087,35 @@ fetchFullGitHub();
     if (cur && cur.id === 'section-articles') route();
   });
 
-  // About page: latest 5 articles + "Read more articles" above the live card
-  load().then((l) => {
-    if (!l.length) return;
-    const pick = l.slice().sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0)).slice(0, 5);   // latest 5
-    $('at-list').innerHTML = pick.map((a) =>
-      `<button type="button" class="at-item" data-slug="${esc(a.slug)}">${a.cover ? `<img class="at-cv" src="${esc(a.cover)}" alt="" loading="lazy">` : `<span class="at-cv ph" aria-hidden="true">${esc((a.title || 'A').trim().charAt(0).toUpperCase())}</span>`}<span class="at-t">${esc(a.title)}</span><span class="at-m">${viewsTxt(a.views)} · ${a.readMins} min read</span><span class="at-go" aria-hidden="true">→</span></button>`).join('');
+  // About page: the newest from the journal, GathaLok and Ansuljhi, taking turns, above the live card
+  const AT_MAX = { journal: 3, gathalok: 2, ansuljhi: 2 };
+  const atCover = (src, title) => {
+    const ph = `<span class="at-cv ph" aria-hidden="true">${esc((title || 'A').trim().charAt(0).toUpperCase())}</span>`;
+    return src ? `<img class="at-cv" src="${esc(src)}" alt="" loading="lazy" data-ph="${esc(ph)}">` : ph;
+  };
+  const atRow = (kind, name, cover, title, meta) => `${atCover(cover, title)}<span class="at-t"><small class="at-src ${kind}">${name}</small>${esc(title)}</span><span class="at-m">${esc(meta)}</span><span class="at-go" aria-hidden="true">${kind === 'journal' ? '→' : '↗'}</span>`;
+  const atSite = (kind, name) => (a) => `<a class="at-item" href="${esc(a.url)}" target="_blank" rel="noopener">${atRow(kind, name, a.cover, a.title, a.place || '')}</a>`;
+  function renderTeaser(articles, feeds) {
+    const cols = [
+      articles.slice().sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0)).slice(0, AT_MAX.journal)
+        .map((a) => `<button type="button" class="at-item" data-slug="${esc(a.slug)}">${atRow('journal', 'Article', a.cover, a.title, `${viewsTxt(a.views)} · ${a.readMins} min read`)}</button>`),
+      (feeds.gathalok || []).slice(0, AT_MAX.gathalok).map(atSite('gathalok', 'GathaLok')),
+      (feeds.ansuljhi || []).slice(0, AT_MAX.ansuljhi).map(atSite('ansuljhi', 'Ansuljhi')),
+    ];
+    const rows = [];
+    for (let i = 0; cols.some((c) => c[i]); i++) cols.forEach((c) => { if (c[i]) rows.push(c[i]); });
+    if (!rows.length) return;
+    $('at-list').innerHTML = rows.join('');
+    $('at-list').querySelectorAll('img[data-ph]').forEach((im) => im.addEventListener('error', () => { im.outerHTML = im.dataset.ph; }, { once: true }));
     $('art-teaser').hidden = false;
+  }
+  load().then((l) => {
+    // articles first; the other two sites join as soon as they answer (or never, if they are down)
+    renderTeaser(l, {});
+    fetch(API + '/feeds').then((r) => r.json()).then((j) => { if (j && j.ok) renderTeaser(l, j); }).catch(() => {});
   });
   $('at-list').addEventListener('click', (e) => {
-    const b = e.target.closest('.at-item'); if (!b) return;
+    const b = e.target.closest('button.at-item'); if (!b) return;   // GathaLok and Ansuljhi rows are plain links
     pending = b.dataset.slug;
     go('articles', document.getElementById('nav-articles'));
   });

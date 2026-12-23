@@ -421,6 +421,64 @@ app.get('/api/github/achievements', async (_req, res) => {
   res.json({ ok: true, items: store.ghBadges.items });
 });
 
+// ───────────────────────── newest from GathaLok and Ansuljhi (About page, "From the journal") ─────────────────────────
+// GathaLok has a public API. Ansuljhi has none, so its public list of files is read (newest first).
+// Refreshed every 15 minutes in the background. If a site is down, its last good list stays.
+const GATHALOK_URL = (process.env.GATHALOK_URL || 'https://gathalok.prahladsingh.in').replace(/\/+$/, '');
+const ANSULJHI_URL = (process.env.ANSULJHI_URL || 'https://ansuljhi.prahladsingh.in').replace(/\/+$/, '');
+const FEED_EACH = 3;
+const FEED_TTL = 15 * 60e3;
+const FEED_RETRY = 60e3;
+const unHtml = (t) => textOf(t).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+const FEEDS = {
+  gathalok: {
+    at: 0, triedAt: 0, job: null, items: [],
+    async read() {
+      const j = JSON.parse(await feedGet(`${GATHALOK_URL}/api/stories?sort=-createdAt&limit=${FEED_EACH}`));
+      return (j.data || []).filter((x) => x && x.slug && x.title).map((x) => ({
+        title: String(x.title), url: `${GATHALOK_URL}/stories/${encodeURIComponent(x.slug)}`, place: String(x.country || ''),
+        // a small copy is enough for the thumbnail (Cloudinary makes it from the address)
+        cover: /^https:\/\//.test(x.coverImage?.url || '') ? x.coverImage.url.replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?!c_)/, '$1c_fill,w_228,h_138,q_auto,f_auto/') : '',
+      }));
+    },
+  },
+  ansuljhi: {
+    at: 0, triedAt: 0, job: null, items: [],
+    async read() {
+      const html = await feedGet(`${ANSULJHI_URL}/files?sort=newest`), out = [];
+      for (const [, slug, row] of html.matchAll(/<a\b[^>]*\bhref="\/file\/([a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+        const title = unHtml((/<b>([\s\S]*?)<\/b>/.exec(row) || [])[1]);
+        const photo = (/\/media\/[a-f0-9]{16}\.webp/.exec(row) || [])[0];
+        if (title) out.push({ title, url: `${ANSULJHI_URL}/file/${slug}`, place: unHtml((/class="where">([^<]*)/.exec(row) || [])[1]), cover: photo ? ANSULJHI_URL + photo : '' });
+        if (out.length === FEED_EACH) break;
+      }
+      return out;
+    },
+  },
+};
+async function feedGet(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': 'prahladsingh.in portfolio' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+}
+function refreshFeed(name) {
+  const f = FEEDS[name], now = Date.now();
+  if (f.job) return f.job;
+  if (now - f.at < FEED_TTL || now - f.triedAt < FEED_RETRY) return Promise.resolve();
+  f.triedAt = now;
+  f.job = f.read().then((items) => {
+    if (!items.length) throw new Error('nothing found');
+    f.items = items; f.at = Date.now();
+  }).catch((e) => console.error(`${name} feed failed:`, e.message)).finally(() => { f.job = null; });
+  return f.job;
+}
+app.get('/api/feeds', async (_req, res) => {
+  // the first load after a restart waits for the sites, later ones get the saved list at once
+  await Promise.all(Object.keys(FEEDS).map((n) => { const job = refreshFeed(n); return FEEDS[n].items.length ? null : job; }));
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json({ ok: true, gathalok: FEEDS.gathalok.items, ansuljhi: FEEDS.ansuljhi.items });
+});
+
 // ───────────────────────── section popularity + private stats page ─────────────────────────
 // Counts how often each section is opened (no IPs, no identifiers). Only you can read it, via /api/stats.
 const SECTION_IDS = ['about', 'skills', 'experience', 'projects', 'store', 'github', 'articles', 'education', 'contact'];
@@ -849,4 +907,4 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, online: onlineCount()
 
 app.use('/api', (_req, res) => res.status(404).json({ ok: false }));
 
-app.listen(PORT, '127.0.0.1', () => console.log(`Portfolio API on 127.0.0.1:${PORT}`));
+app.listen(PORT, '127.0.0.1', () => { console.log(`Portfolio API on 127.0.0.1:${PORT}`); Object.keys(FEEDS).forEach(refreshFeed); });
