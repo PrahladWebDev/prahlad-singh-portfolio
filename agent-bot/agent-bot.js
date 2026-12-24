@@ -282,6 +282,7 @@
   }
   function target() {
     var w = root.offsetWidth, h = root.offsetHeight, small = innerWidth <= 720;
+    if (show) return { x: innerWidth / 2 - w / 2, y: small ? 6 : 4 };
     if (held) return { x: held.x - held.dx, y: held.y - held.dy };
     if (!open) {
       var a = area();
@@ -312,6 +313,8 @@
   }
   hit.addEventListener('click', function (e) {
     if (justDragged) { e.preventDefault(); return; }
+    if (show) { endShow(); return; }
+    if (performance.now() < offerUntil) { startShow(); return; }
     toggle(!open);
   });
 
@@ -339,7 +342,7 @@
   sides();
 
   hit.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
+    if (e.button || show) return;
     justDragged = false;
     press = { id: e.pointerId, x: e.clientX, y: e.clientY };
     hit.setPointerCapture(e.pointerId);
@@ -397,7 +400,8 @@
   var SLEEP_AFTER = 50000;
 
   function trick(name) {
-    if (!bot) return;
+    if (!bot || show) return;
+    if (name === 'scan') offerShow();
     if (name === 'eight') { eight = 0.0001; return; }
     bot.play(name);
   }
@@ -415,7 +419,7 @@
     addEventListener(type, active, { passive: true, capture: true });
   });
   function direct(now) {
-    if (open || held || busy) { nextShow = Math.max(nextShow, now + 6000); return; }
+    if (open || held || busy || show) { nextShow = Math.max(nextShow, now + 6000); return; }
     if (!asleep && now - lastActive > SLEEP_AFTER) {
       asleep = true;
       root.classList.add('asleep');
@@ -455,6 +459,109 @@
     });
   }
 
+  // ---- Hologram show ------------------------------------------------------------
+  // Never starts by itself: while its camera glows the drone offers it, and a
+  // click during that time says yes.
+  var show = null, offerUntil = 0;
+
+  function offerShow() {
+    if (open || session('prahlad-agent-show')) return;
+    offerUntil = performance.now() + 7500;
+    sayText('Click me now for a hologram show.');
+    setTimeout(function () { if (!show) say.classList.remove('show'); }, 7500);
+  }
+  function sayText(text) {
+    say.querySelector('.ab-say-open').textContent = text;
+    say.classList.add('show');
+  }
+  /** Projects come from the page's own list, so new ones appear here too. */
+  function showProjects() {
+    var icons = { 'GathaLok': 'gathalok-apk', 'Tabkit': 'tabkit', 'Dabba Mail': 'dabba-mail', 'Random Person Picker': 'randompick', 'GitHub Personality Analyzer': 'github-analyzer' };
+    var first = ['Ansuljhi', 'GathaLok', 'Tabkit', 'Dabba Mail', 'Chor Police Live', 'GitHub Personality Analyzer', 'Random Person Picker', 'Codebase Detective', 'School ERP'];
+    var all = typeof PROJECTS === 'undefined' ? [] : PROJECTS;
+    var plain = function (html) { return el('i', '', html).textContent; };
+    return first.map(function (name) { return all.find(function (p) { return p.name === name; }); }).filter(Boolean)
+      .slice(0, innerWidth < 720 ? 5 : 9).map(function (p) {
+        var link = p.links.find(function (l) { return l.icon === 'demo'; }) || p.links[0];
+        var icon = icons[p.name] && icons[p.name] !== 'tabkit' ? '/store/' + icons[p.name] + '.webp' : null;
+        return { name: p.name, line: plain(p.tagline).split(' · ')[0], icon: icon, url: link && link.url };
+      });
+  }
+
+  async function startShow() {
+    if (show || !bot) return;
+    offerUntil = 0;
+    hideSay();
+    session('prahlad-agent-show', '1');
+    var stage = el('div', 'ab-stage', '<canvas></canvas><div class="ab-lines"></div><p class="ab-caption" aria-live="polite"></p>' +
+      '<button type="button" class="ab-stage-x">Close</button>');
+    stage.setAttribute('role', 'dialog');
+    stage.setAttribute('aria-label', 'Hologram show');
+    document.body.append(stage);
+    root.classList.add('showing');
+    show = { stage: stage, holo: null, at: performance.now() };
+    var caption = stage.querySelector('.ab-caption');
+    var words = {
+      face: ['Prahlad Singh', 'Full-Stack Developer'],
+      number: ['Projects shipped', 'Web, mobile, desktop and command line'],
+      globe: ['Built in Gurgaon, India', 'Pick a project to open it'],
+    };
+    var tell = function (name) {
+      caption.classList.remove('in');
+      setTimeout(function () { caption.innerHTML = '<b>' + words[name][0] + '</b>' + words[name][1]; caption.classList.add('in'); }, 500);
+    };
+    requestAnimationFrame(function () { stage.classList.add('in'); });
+    stage.querySelector('button').onclick = endShow;
+    stage.querySelector('button').focus({ preventScroll: true });
+    // On the window, so Escape also works after a click on the picture; the
+    // page's own shortcuts stay quiet meanwhile.
+    show.keys = function (e) { if (e.key === 'Escape') endShow(); e.stopPropagation(); };
+    addEventListener('keydown', show.keys, true);
+    try {
+      var lib = await import(BASE + 'hologram.js' + VERSION);
+      var canvas = stage.querySelector('canvas');
+      var holo = await lib.createHologram(canvas, {
+        lens: function () {
+          var p = bot ? bot.lensPosition() : { x: 0.5, y: 0.6 }, w = root.offsetWidth;
+          return { x: pos.x + p.x * w, y: pos.y + root.offsetHeight / 2 + (p.y - 0.5) * w };
+        },
+        photo: '/Prahlad.jpg',
+        projects: showProjects(),
+        land: window.WORLD_LAND || { rows: ['0'], top: 90, bottom: -90 },
+        count: { text: '20+' },
+        onScene: tell,
+      });
+      if (!show || show.stage !== stage) { holo.dispose(); return; }
+      show.holo = holo;
+      tell('face');
+      canvas.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') holo.point(e.clientX, e.clientY); });
+      canvas.addEventListener('pointerleave', holo.leave);
+      canvas.addEventListener('click', function (e) { var p = holo.picked(e.clientX, e.clientY); if (p && p.url) window.open(p.url, '_blank', 'noopener'); });
+      show.resize = holo.resize;
+      addEventListener('resize', show.resize);
+      var before = performance.now(), mine = show;
+      (function loop(now) {
+        var alive = holo.frame(Math.min(((now || before) - before) / 1000, 0.05));
+        before = now || before;
+        if (alive) { mine.raf = requestAnimationFrame(loop); return; }
+        removeEventListener('resize', mine.resize);
+        holo.dispose();
+        stage.remove();
+      })(before);
+    } catch (err) { endShow(); }
+  }
+  function endShow() {
+    if (!show) return;
+    var over = show;
+    show = null;
+    removeEventListener('keydown', over.keys, true);
+    root.classList.remove('showing');
+    over.stage.classList.remove('in');
+    if (over.holo) over.holo.close(); else setTimeout(function () { over.stage.remove(); }, 500);
+    hit.focus({ preventScroll: true });
+    happyUntil = performance.now() + 1800;
+  }
+
   // ---- 3D ---------------------------------------------------------------------
   var slow = 0, frames = 0; // to notice devices that can't keep up
   var bot = null, raf = 0, last = 0, clock = 0, size = 0;
@@ -482,7 +589,7 @@
 
     // Spring towards the target; the speed it reaches is what tilts it.
     var to = target();
-    if (!open && !held && !asleep) { to.x += Math.sin(clock * 0.5) * 5 - 5; to.y += Math.sin(clock * 0.37 + 1) * 4 - 4; }
+    if (!open && !held && !asleep && !show) { to.x += Math.sin(clock * 0.5) * 5 - 5; to.y += Math.sin(clock * 0.37 + 1) * 4 - 4; }
     if (eight) {
       // A lazy figure of eight, always towards the middle of the page.
       eight += dt / 5;
@@ -508,7 +615,10 @@
     scrollSpeed += (Math.max(-2500, Math.min(2500, speed)) - scrollSpeed) * Math.min(1, dt * 8);
     root.style.transform = 'translate(' + pos.x.toFixed(2) + 'px,' + (pos.y - (open || held ? 0 : scrollSpeed * 0.006)).toFixed(2) + 'px)';
 
-    if (pointer && now - pointer.at < 6000) {
+    if (show) {
+      look.x = 0;
+      look.y = 0.75;
+    } else if (pointer && now - pointer.at < 6000) {
       look.x = Math.max(-1, Math.min(1, (pointer.x - pos.x - root.offsetWidth / 2) / 420));
       look.y = Math.max(-0.7, Math.min(0.9, (pointer.y - pos.y - root.offsetHeight / 2) / 380));
     } else {
@@ -518,7 +628,7 @@
     if (size !== root.offsetWidth) { size = root.offsetWidth; bot.resize(size, size); }
     bot.frame(clock, dt, {
       lookX: look.x, lookY: look.y, vx: pos.vx, vy: pos.vy + scrollSpeed * 0.12,
-      mood: held ? 'grabbed' : now < dizzyUntil ? 'dizzy' : asleep ? 'sleep' : mood === 'idle' && now < happyUntil ? 'happy' : mood,
+      mood: show ? 'project' : held ? 'grabbed' : now < dizzyUntil ? 'dizzy' : asleep ? 'sleep' : mood === 'idle' && now < happyUntil ? 'happy' : mood,
     });
   }
   function run() { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
@@ -562,6 +672,6 @@
     if (still || saveData) showPicture();
     else (window.requestIdleCallback || setTimeout)(start3D, { timeout: 2500 });
   }
-  window.prahladBot = { trick: trick, sleep: function () { lastActive = -SLEEP_AFTER; } }; // handy for testing
+  window.prahladBot = { trick: trick, show: startShow, sleep: function () { lastActive = -SLEEP_AFTER; } }; // handy for testing
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
 })();

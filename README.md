@@ -141,3 +141,9 @@ Moves are listed in `TRICKS` (`src/bot-3d.js`) and `SHOWS` (`agent-bot.js`). To 
 
 After changing any of these files, raise the `?v=` number on both `agent-bot` lines in `index.html` so browsers fetch the new version.
 The agent must allow this site in its `CHAT_EMBED_ORIGINS` setting, which it does by default.
+
+**Hologram show.** While the drone's scan light glows it offers a full-screen show; it starts only on a click
+(offered once per session) and ends with Close, Escape or a click on the drone. The code is in
+`agent-bot/src/hologram.js` and loads only when the show starts. Projects come from the `PROJECTS` list in
+`index.html`. To see it right away, run `prahladBot.show()` in the browser console. three.js is in
+`agent-bot/shared-*.js`, which both 3D files use, so commit that file together with them after a build.

@@ -75,3 +75,17 @@ body.agent-bot-corner .to-top { right: 250px; }
   body.agent-bot-corner .to-top { right: 160px; }
 }
 @media print { #agent-bot, .ab-panel { display: none; } }
+
+/* Hologram show */
+.ab-stage { position: fixed; inset: 0; z-index: 99600; opacity: 0; transition: opacity .8s; background: radial-gradient(ellipse at 50% 58%, rgba(4,27,48,.985), rgba(2,7,17,.99) 70%); }
+.ab-stage.in { opacity: 1; }
+.ab-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ab-lines { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px); }
+.ab-caption { position: absolute; left: 16px; right: 16px; bottom: max(3.2vh, 18px); margin: 0; text-align: center; color: #9fe9ff; font: 600 16px/1.35 var(--body); text-shadow: 0 0 14px rgba(60,200,255,.8); opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s; pointer-events: none; }
+.ab-caption.in { opacity: 1; transform: none; }
+.ab-caption b { display: block; color: #eaffff; font: 700 clamp(24px, 3.4vw, 40px)/1.15 var(--display); }
+.ab-stage-x { position: absolute; right: 20px; top: 20px; padding: 9px 18px; border: 2px solid rgba(130,232,255,.7); border-radius: 999px; background: rgba(8,46,70,.6); color: #dffaff; font: 700 15px/1.2 var(--body); cursor: pointer; }
+.ab-stage-x:hover { background: rgba(20,96,134,.8); }
+button.ab-stage-x:focus-visible { border-radius: 999px; outline: 3px solid #9ff0ff; outline-offset: 2px; }
+#agent-bot.showing { z-index: 99610; }
+#agent-bot.showing::before { display: none; }

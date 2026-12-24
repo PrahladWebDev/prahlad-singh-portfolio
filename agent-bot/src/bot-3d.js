@@ -357,7 +357,7 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
 
   // ---- Animation ----------------------------------------------------------
   const ease = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
-  const now = { yaw: -0.3, pitch: 0, bank: 0, lean: 0, spin: 26, sleep: 0, held: 0 };
+  const now = { yaw: -0.3, pitch: 0, bank: 0, lean: 0, spin: 26, sleep: 0, held: 0, project: 0 };
   let nextBlink = 2.5;
 
   // Tricks: one full turn or a short routine, eased so it starts and ends at
@@ -371,7 +371,7 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
     loop: [1.4, (p) => ({ x: -TAU * smooth(p), y: Math.sin(p * TAU) * 0.22 + bell(p) * 0.1, happy: true })],
     dance: [3.2, (p, t) => ({ z: Math.sin(t * 7.5) * 0.24 * bell(p), sx: Math.sin(t * 3.75) * 0.22 * bell(p), y: Math.abs(Math.sin(t * 7.5)) * 0.13 * bell(p), happy: true })],
     wave: [1.8, (p, t) => ({ z: Math.sin(t * 14) * 0.26 * bell(p), happy: true })],
-    scan: [3.4, (p) => ({ look: Math.sin(p * TAU) * 1.05, x: 0.12 * bell(p), scan: bell(p) })],
+    scan: [6.5, (p) => ({ look: Math.sin(p * TAU * 2) * 1.05, x: 0.12 * bell(p), scan: bell(p) })],
     hop: [0.7, (p) => ({ y: bell(p) * 0.34, wide: true })],
     shake: [0.9, (p) => ({ look: Math.sin(p * TAU * 3) * 0.5 * bell(p) })],
   };
@@ -394,7 +394,7 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
   /**
    * Draws one frame. `s`: lookX/lookY (-1..1, where to look), vx/vy (how
    * fast it is moving, for banking), mood ('idle' | 'happy' | 'thinking' |
-   * 'talking' | 'sleep' | 'grabbed' | 'dizzy').
+   * 'talking' | 'sleep' | 'grabbed' | 'dizzy' | 'project').
    */
   function frame(t, dt, s) {
     let pose = {};
@@ -427,7 +427,9 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
     head.rotation.set(now.pitch, now.yaw * 0.65, s.mood === 'thinking' ? Math.sin(t * 1.7) * 0.07 : 0);
     if (dizzy) head.rotation.y += Math.cos(t * 5) * 0.22;
     if (s.mood === 'talking') head.rotation.x += Math.sin(t * 9) * 0.022;
-    eyeball.rotation.set(now.pitch * 1.3 + 0.12, now.yaw * 0.9, 0);
+    // Projecting, the camera points straight down.
+    now.project = ease(now.project, s.mood === 'project' ? 1 : 0, 5, dt);
+    eyeball.rotation.set((now.pitch * 1.3 + 0.12) * (1 - now.project) + 1.35 * now.project, now.yaw * 0.9 * (1 - now.project), 0);
 
     for (const f of fans) {
       f.fan.rotation.set(0.42 + now.lean * 1.2, 0, f.side * -0.1 + now.bank * 0.8);
@@ -454,7 +456,8 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
     mouth.visible = s.mood === 'talking' || happy || wide || dizzy;
     mouth.scale.set(s.mood === 'talking' ? 1 + Math.abs(Math.sin(t * 13)) * 1.6 : wide ? 0.45 : 1, s.mood === 'talking' ? 0.7 + Math.abs(Math.sin(t * 8.3)) * 0.8 : 1.1, 1);
     // The camera light comes on while it scans.
-    scanLight.material.opacity = (pose.scan ?? 0) * 0.9;
+    scanLight.material.opacity = Math.max(now.project * (0.85 + Math.sin(t * 31) * 0.12), (pose.scan ?? 0) * 0.9);
+    scanLight.scale.setScalar(0.7 + now.project * 0.75);
     tip.material.opacity = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6);
 
     renderer.render(scene, camera);
@@ -469,5 +472,11 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
 
   resize(width, height);
   setAccent(accent);
-  return { frame, resize, setAccent, play, canvas: renderer.domElement };
+  /** Where the camera lens is on the canvas, as shares of its width and height. */
+  function lensPosition() {
+    const p = eyeball.localToWorld(new Vector3(0, 0, 0.16)).project(camera);
+    return { x: (p.x + 1) / 2, y: (1 - p.y) / 2 };
+  }
+
+  return { frame, resize, setAccent, play, lensPosition, canvas: renderer.domElement };
 }

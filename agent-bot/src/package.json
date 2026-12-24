@@ -3,7 +3,7 @@
   "private": true,
   "description": "Source of the 3D assistant on prahladsingh.in",
   "scripts": {
-    "build": "esbuild bot-3d.js --bundle --minify --format=esm --legal-comments=none --outfile=../bot-3d.js"
+    "build": "rm -f ../shared-*.js && esbuild bot-3d.js hologram.js --bundle --splitting --chunk-names=shared-[hash] --minify --format=esm --legal-comments=none --outdir=.."
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
