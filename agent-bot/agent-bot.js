@@ -46,10 +46,14 @@
   hit.setAttribute('aria-expanded', 'false');
   hit.setAttribute('aria-controls', 'agent-bot-panel');
   var say = el('div', 'ab-say', '<button type="button" class="ab-say-open">Hi! Ask me anything about Prahlad.<small>Hold and drag to move me.</small></button><button type="button" class="ab-say-x" aria-label="Close this message">×</button>');
-  root.append(hit, say, el('span', 'ab-zz', 'z'), el('span', 'ab-zz', 'z'));
+  var holoBtn = el('button', 'ab-holo', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v7l-7 4-7-4V7z M5 7l7 4 7-4 M12 11v7 M8 22h8"/></svg>Hologram');
+  holoBtn.type = 'button';
+  holoBtn.setAttribute('aria-label', 'Play the hologram show');
+  root.append(hit, holoBtn, say, el('span', 'ab-zz', 'z'), el('span', 'ab-zz', 'z'));
 
   var panel = el('section', 'ab-panel',
     '<header class="ab-head"><h2>Ask about Prahlad</h2>' +
+    '<button type="button" class="ab-show" aria-label="Play the hologram show" title="Hologram show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v7l-7 4-7-4V7z M5 7l7 4 7-4 M12 11v7 M8 22h8"/></svg></button>' +
     '<button type="button" class="ab-new" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>' +
     '<a href="' + AGENT + '/" target="_blank" rel="noopener" aria-label="Open the full chat page" title="Open full page"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' +
     '<button type="button" class="ab-close" aria-label="Close chat" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>' +
@@ -256,6 +260,8 @@
   });
   $('.ab-close').onclick = function () { toggle(false); };
   $('.ab-new').onclick = newChat;
+  $('.ab-show').onclick = startShow;
+  holoBtn.onclick = startShow;
 
   // ---- Opening, and where the drone flies -----------------------------------
   var open = false;
@@ -277,7 +283,7 @@
       left: left,
       top: 54,
       right: Math.max(left, document.documentElement.clientWidth - root.offsetWidth - (innerWidth <= 720 ? 2 : 6)),
-      bottom: Math.max(54, innerHeight - root.offsetHeight - 12),
+      bottom: Math.max(54, innerHeight - root.offsetHeight - 40),
     };
   }
   function target() {
@@ -429,7 +435,7 @@
     if (!nextShow) nextShow = now + 7000;
     if (now > nextShow) {
       var left = SHOWS.filter(function (s) { return s !== lastShow; });
-      lastShow = left[Math.floor(Math.random() * left.length)];
+      lastShow = lastShow ? left[Math.floor(Math.random() * left.length)] : 'scan'; // the glow comes first
       trick(lastShow);
       nextShow = now + 11000 + Math.random() * 8000;
     }
@@ -443,7 +449,9 @@
     happyUntil = performance.now() + 2200;
     sayTimer = setTimeout(hideSay, 11000);
   }
-  say.querySelector('.ab-say-open').onclick = function () { toggle(true); };
+  say.querySelector('.ab-say-open').onclick = function () {
+    if (performance.now() < offerUntil) startShow(); else toggle(true);
+  };
   say.querySelector('.ab-say-x').onclick = hideSay;
 
   /** Without the 3D model the picture simply sits in place. */
@@ -460,8 +468,8 @@
   }
 
   // ---- Hologram show ------------------------------------------------------------
-  // Never starts by itself: while its camera glows the drone offers it, and a
-  // click during that time says yes.
+  // Starts from the Hologram button under the drone or in the chat header. While
+  // its camera glows the drone also offers it, and a click then says yes.
   var show = null, offerUntil = 0;
 
   function offerShow() {
@@ -489,7 +497,8 @@
   }
 
   async function startShow() {
-    if (show || !bot) return;
+    if (show) return;
+    if (open) toggle(false);
     offerUntil = 0;
     hideSay();
     session('prahlad-agent-show', '1');
@@ -500,6 +509,7 @@
     document.body.append(stage);
     root.classList.add('showing');
     show = { stage: stage, holo: null, at: performance.now() };
+    if (!bot) place();
     var caption = stage.querySelector('.ab-caption');
     var words = {
       face: ['Prahlad Singh', 'Full-Stack Developer'],
@@ -548,7 +558,11 @@
         holo.dispose();
         stage.remove();
       })(before);
-    } catch (err) { endShow(); }
+    } catch (err) {
+      endShow();
+      sayText('Your browser could not show the hologram. Turn on hardware acceleration, or try another browser.');
+      setTimeout(hideSay, 9000);
+    }
   }
   function endShow() {
     if (!show) return;
@@ -560,6 +574,7 @@
     if (over.holo) over.holo.close(); else setTimeout(function () { over.stage.remove(); }, 500);
     hit.focus({ preventScroll: true });
     happyUntil = performance.now() + 1800;
+    if (!bot) place();
   }
 
   // ---- 3D ---------------------------------------------------------------------
@@ -579,7 +594,7 @@
     raf = requestAnimationFrame(tick);
     // Under about 15 frames a second for a few seconds: use the still picture.
     slow += (now - last > 65 ? 1 : -1);
-    if (slow < 0) slow = 0;
+    if (slow < 0 || show) slow = 0; // the show is heavier; don't judge by it
     if (++frames > 60 && slow > 45) { showPicture(); return; }
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
