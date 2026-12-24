@@ -496,19 +496,60 @@
       });
   }
 
+  /** Remembered between visits. */
+  function muted(value) {
+    try {
+      if (value === undefined) return localStorage.getItem('prahlad-agent-mute') === '1';
+      localStorage.setItem('prahlad-agent-mute', value ? '1' : '0');
+    } catch (e) { /* storage blocked: sound is simply on each time */ }
+    return Boolean(value);
+  }
+  /** Phones only allow sound that is switched on during the tap itself, so this runs before anything loads. */
+  function openAudio() {
+    try {
+      var Audio = window.AudioContext || window.webkitAudioContext;
+      var audio = Audio ? new Audio() : null;
+      if (audio) audio.resume().catch(function () {});
+      return audio;
+    } catch (e) { return null; }
+  }
+  function closeAudio(over, wait) {
+    document.removeEventListener('visibilitychange', over.hush);
+    if (over.audio) setTimeout(function () { over.audio.close().catch(function () {}); }, wait);
+  }
+
   async function startShow() {
     if (show) return;
+    var audio = openAudio(), quiet = muted();
     if (open) toggle(false);
     offerUntil = 0;
     hideSay();
     session('prahlad-agent-show', '1');
     var stage = el('div', 'ab-stage', '<canvas></canvas><div class="ab-lines"></div><p class="ab-caption" aria-live="polite"></p>' +
-      '<button type="button" class="ab-stage-x">Close</button>');
+      '<button type="button" class="ab-stage-x">Close</button>' +
+      (audio ? '<button type="button" class="ab-stage-x ab-sound"></button>' : ''));
     stage.setAttribute('role', 'dialog');
     stage.setAttribute('aria-label', 'Hologram show');
     document.body.append(stage);
     root.classList.add('showing');
-    show = { stage: stage, holo: null, at: performance.now() };
+    show = { stage: stage, holo: null, at: performance.now(), audio: audio };
+    // Another tab or app in front: the picture stops, so the sound must too.
+    show.hush = function () {
+      if (!audio || audio.state === 'closed') return;
+      (document.hidden ? audio.suspend() : audio.resume()).catch(function () {});
+    };
+    document.addEventListener('visibilitychange', show.hush);
+    var mine = show, soundBtn = stage.querySelector('.ab-sound');
+    var label = function () { soundBtn.textContent = quiet ? 'Sound off' : 'Sound on'; };
+    if (soundBtn) {
+      label();
+      soundBtn.onclick = function () {
+        quiet = muted(!quiet);
+        label();
+        audio.resume().catch(function () {});
+        if (mine.holo) mine.holo.mute(quiet);
+      };
+    }
     if (!bot) place();
     var caption = stage.querySelector('.ab-caption');
     var words = {
@@ -540,16 +581,19 @@
         land: window.WORLD_LAND || { rows: ['0'], top: 90, bottom: -90 },
         count: { text: '20+' },
         onScene: tell,
+        audio: audio,
+        muted: quiet,
       });
       if (!show || show.stage !== stage) { holo.dispose(); return; }
       show.holo = holo;
+      holo.mute(quiet); // it may have been switched while loading
       tell('face');
       canvas.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') holo.point(e.clientX, e.clientY); });
       canvas.addEventListener('pointerleave', holo.leave);
       canvas.addEventListener('click', function (e) { var p = holo.picked(e.clientX, e.clientY); if (p && p.url) window.open(p.url, '_blank', 'noopener'); });
       show.resize = holo.resize;
       addEventListener('resize', show.resize);
-      var before = performance.now(), mine = show;
+      var before = performance.now();
       (function loop(now) {
         var alive = holo.frame(Math.min(((now || before) - before) / 1000, 0.05));
         before = now || before;
@@ -557,6 +601,7 @@
         removeEventListener('resize', mine.resize);
         holo.dispose();
         stage.remove();
+        closeAudio(mine, 400);
       })(before);
     } catch (err) {
       endShow();
@@ -571,7 +616,7 @@
     removeEventListener('keydown', over.keys, true);
     root.classList.remove('showing');
     over.stage.classList.remove('in');
-    if (over.holo) over.holo.close(); else setTimeout(function () { over.stage.remove(); }, 500);
+    if (over.holo) over.holo.close(); else { setTimeout(function () { over.stage.remove(); }, 500); closeAudio(over, 0); }
     hit.focus({ preventScroll: true });
     happyUntil = performance.now() + 1800;
     if (!bot) place();

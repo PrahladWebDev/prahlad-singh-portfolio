@@ -147,3 +147,6 @@ scan light glows the drone also offers it. It ends with Close, Escape or a click
 `agent-bot/src/hologram.js` and loads only when the show starts. Projects come from the `PROJECTS` list in
 `index.html`. To see it right away, run `prahladBot.show()` in the browser console. three.js is in
 `agent-bot/shared-*.js`, which both 3D files use, so commit that file together with them after a build.
+
+The show has sound, made in the browser with the Web Audio API (`agent-bot/src/hologram-sound.js`, no audio files). The
+Sound on/off button in the show is remembered for the next visit.

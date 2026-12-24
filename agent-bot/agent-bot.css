@@ -92,6 +92,8 @@ body.agent-bot-corner .to-top { right: 250px; }
 .ab-caption.in { opacity: 1; transform: none; }
 .ab-caption b { display: block; color: #eaffff; font: 700 clamp(24px, 3.4vw, 40px)/1.15 var(--display); }
 .ab-stage-x { position: absolute; right: 20px; top: 20px; padding: 9px 18px; border: 2px solid rgba(130,232,255,.7); border-radius: 999px; background: rgba(8,46,70,.6); color: #dffaff; font: 700 15px/1.2 var(--body); cursor: pointer; }
+.ab-stage-x.ab-sound { right: auto; left: 20px; }
+@media (max-width: 719px) { .ab-stage-x.ab-sound { left: auto; right: 20px; top: 70px; } }
 .ab-stage-x:hover { background: rgba(20,96,134,.8); }
 button.ab-stage-x:focus-visible { border-radius: 999px; outline: 3px solid #9ff0ff; outline-offset: 2px; }
 #agent-bot.showing { z-index: 99610; }

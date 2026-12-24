@@ -8,6 +8,7 @@ import {
   MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points, Raycaster, RingGeometry, Scene, ShaderMaterial,
   SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { createSound } from './hologram-sound.js';
 
 const TAU = Math.PI * 2;
 const DISTANCE = 14, FOV = 35;
@@ -239,8 +240,12 @@ void main() {
  * @param o.lens  () => {x, y}: where the drone's camera is, in page pixels
  * @param o.photo, o.projects [{name, line, icon, url}], o.land {rows, top, bottom}, o.count {text, caption}
  * @param o.onScene (name) called when the picture changes
+ * @param o.audio   AudioContext for the sounds, or null for a silent show
+ * @param o.muted   true to begin with the sound off
  */
 export async function createHologram(canvas, o) {
+  const sound = o.audio ? createSound(o.audio) : null;
+  if (o.muted) sound?.mute(true);
   const small = innerWidth < 720;
   const COUNT = small ? 15000 : 34000;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !small, powerPreference: 'high-performance' });
@@ -322,7 +327,7 @@ export async function createHologram(canvas, o) {
 
   // ---- Story -------------------------------------------------------------------
   const STORY = [['face', 0], ['number', 7.6], ['globe', 11.6]];
-  let current = 0, t = 0, morphAt = -10, closing = 0, orbitTurn = 0, hovered = null, clickable = false;
+  let current = 0, t = 0, morphAt = -10, closing = 0, orbitTurn = 0, hovered = null, clickable = false, unfolded = false;
   const mouse = new Vector2(-9, -9), look = new Vector2(), ray = new Raycaster();
 
   function morph(name) {
@@ -346,19 +351,23 @@ export async function createHologram(canvas, o) {
   const toWorld = (p) => new Vector3((p.x / innerWidth - 0.5) * wide(), (0.5 - p.y / innerHeight) * HEIGHT, 0);
 
   function frame(dt) {
+    if (!t) sound?.start();
     t += dt;
     const gone = closing ? clamp01((t - closing) / 0.9) : 0;
     const live = smooth(t / 1.1) * (1 - smooth(gone));
     if (!closing && STORY[current + 1] && t > STORY[current + 1][1]) {
       current += 1;
       morph(STORY[current][0]);
+      sound?.scene(STORY[current][0]);
       o.onScene?.(STORY[current][0]);
     }
     const scenePart = STORY[current][0];
     uniforms.uTime.value = t;
     uniforms.uMix.value = clamp01((t - morphAt) / 1.9);
     uniforms.uBirth.value = closing ? 1 - gone : clamp01((t - 0.7) / 2.2);
-    uniforms.uGlitch.value = Math.sin(t * 1.9) * Math.sin(t * 3.7) > 0.72 ? 1 : 0;
+    const slip = Math.sin(t * 1.9) * Math.sin(t * 3.7) > 0.72 ? 1 : 0;
+    if (slip && !uniforms.uGlitch.value && !closing) sound?.glitch();
+    uniforms.uGlitch.value = slip;
     uniforms.uBack.value += ((scenePart === 'globe' ? 1 : 0) - uniforms.uBack.value) * (1 - Math.exp(-2.5 * dt));
     uniforms.uAlpha.value = (scenePart === 'face' ? 0.95 : scenePart === 'globe' ? 0.72 : 0.6) * (Math.random() > 0.985 ? 0.7 : 1);
 
@@ -384,8 +393,11 @@ export async function createHologram(canvas, o) {
 
     // Projects in orbit; the one under the mouse stops the ring.
     const show = scenePart === 'globe' ? smooth((since - 1.7) / 1.4) * (1 - gone) : 0;
+    if (show > 0 && !unfolded && !closing) { unfolded = true; sound?.panels(panels.length); }
     clickable = show > 0.8;
+    const before = hovered;
     hovered = show > 0.8 && mouse.x > -5 ? under() : null;
+    if (hovered && hovered !== before && !closing) sound?.hover();
     canvas.style.cursor = hovered ? 'pointer' : '';
     orbitTurn += dt * (hovered ? 0 : 0.24);
     panels.forEach((p, i) => {
@@ -410,7 +422,8 @@ export async function createHologram(canvas, o) {
   return {
     frame,
     resize,
-    close() { if (!closing) closing = t; },
+    close() { if (!closing) { closing = t; sound?.stop(); } },
+    mute(quiet) { sound?.mute(quiet); },
     point(x, y) { mouse.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2); },
     leave() { mouse.set(-9, -9); },
     /** The project at a point on screen. A tap has no hover before it, so look now. */
@@ -420,6 +433,7 @@ export async function createHologram(canvas, o) {
       mouse.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
       const hit = under();
       mouse.copy(keep);
+      if (hit) sound?.pick();
       return hit ? hit.userData : null;
     },
     dispose() {
