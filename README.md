@@ -137,5 +137,5 @@ The floating robot drone that opens a chat with [aiagent.prahladsingh.in](https:
 | `bot.webp` | Still picture for reduced motion, data saver or no WebGL |
 | `src/bot-3d.js` | The model itself. After a change, run `npm install` and `npm run build` in `agent-bot/src` |
 
-After changing any of these files, raise `?v=1` on both `agent-bot` lines in `index.html` so browsers fetch the new version.
+After changing any of these files, raise the `?v=` number on both `agent-bot` lines in `index.html` so browsers fetch the new version.
 The agent must allow this site in its `CHAT_EMBED_ORIGINS` setting, which it does by default.
