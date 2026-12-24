@@ -142,6 +142,12 @@ Moves are listed in `TRICKS` (`src/bot-3d.js`) and `SHOWS` (`agent-bot.js`). To 
 After changing any of these files, raise the `?v=` number on both `agent-bot` lines in `index.html` so browsers fetch the new version.
 The agent must allow this site in its `CHAT_EMBED_ORIGINS` setting, which it does by default.
 
+**Voice.** The bot reads its answers aloud, sentence by sentence as they arrive, and its mouth moves while it talks. The
+speaker button in the chat header turns this off and is remembered. The mic button next to the message box takes a
+spoken question and sends it when the visitor stops talking. Both use the browser's own speech features, so there is no
+key or cost. The voice depends on the visitor's device. The mic is hidden in browsers without speech recognition, such
+as Firefox, and needs HTTPS (or localhost).
+
 **Hologram show.** The Hologram button under the drone (also in the chat header) opens a full-screen show. While its
 scan light glows the drone also offers it. It ends with Close, Escape or a click on the drone. The code is in
 `agent-bot/src/hologram.js` and loads only when the show starts. Projects come from the `PROJECTS` list in

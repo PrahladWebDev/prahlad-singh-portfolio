@@ -5,6 +5,10 @@
  * fetched only after the page has finished loading. Visitors who prefer
  * reduced motion, save data or have no WebGL get a still picture of the
  * same drone; the chat works either way.
+ *
+ * Voice uses the browser's own speech features: answers are read aloud, and
+ * the microphone button takes a spoken question. Where a browser lacks one of
+ * them, its button is simply not shown.
  */
 (function () {
   'use strict';
@@ -51,20 +55,27 @@
   holoBtn.setAttribute('aria-label', 'Play the hologram show');
   root.append(hit, holoBtn, say, el('span', 'ab-zz', 'z'), el('span', 'ab-zz', 'z'));
 
+  var synth = window.speechSynthesis;
+  var canSpeak = Boolean(synth && window.SpeechSynthesisUtterance);
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var panel = el('section', 'ab-panel',
     '<header class="ab-head"><h2>Ask about Prahlad</h2>' +
     '<button type="button" class="ab-show" aria-label="Play the hologram show" title="Hologram show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v7l-7 4-7-4V7z M5 7l7 4 7-4 M12 11v7 M8 22h8"/></svg></button>' +
+    (canSpeak ? '<button type="button" class="ab-voice"></button>' : '') +
     '<button type="button" class="ab-new" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>' +
     '<a href="' + AGENT + '/" target="_blank" rel="noopener" aria-label="Open the full chat page" title="Open full page"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' +
     '<button type="button" class="ab-close" aria-label="Close chat" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>' +
     '<div class="ab-log" role="log" tabindex="-1"></div>' +
+    '<p class="ab-note" role="status"></p>' +
     '<form class="ab-form"><textarea rows="1" maxlength="' + MAX + '" placeholder="Type your question" aria-label="Your question"></textarea>' +
+    (Recognition ? '<button type="button" class="ab-mic" aria-label="Ask by voice" title="Ask by voice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M5.5 11a6.5 6.5 0 0 0 13 0 M12 17.5V21"/></svg></button>' : '') +
     '<button type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>');
   panel.id = 'agent-bot-panel';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Chat with Prahlad\'s AI agent');
   var $ = function (q) { return panel.querySelector(q); };
-  var log = $('.ab-log'), form = $('.ab-form'), box = $('textarea'), send = $('.ab-form button');
+  var log = $('.ab-log'), form = $('.ab-form'), box = $('textarea'), send = $('.ab-form [type=submit]');
+  var note = $('.ab-note'), mic = $('.ab-mic'), voiceBtn = $('.ab-voice');
   document.body.append(root, panel);
 
   // ---- Markdown, only what the agent writes. Escaped first, so an answer
@@ -118,6 +129,163 @@
     return html;
   }
 
+  // ---- Voice: reading answers aloud -------------------------------------------
+  var VOICE = 'prahlad-agent-voice';
+  var voiceOn = canSpeak, talking = false, danceAfter = false;
+  try { if (localStorage.getItem(VOICE) === '0') voiceOn = false; } catch (e) { /* on each time */ }
+  var queue = []; // kept here, or Chrome may drop an utterance before it ends
+
+  /** What a person would say for this piece of an answer: no symbols or addresses. */
+  function spoken(text) {
+    return text
+      .replace(/^[\s|:-]+$/gm, '')
+      .replace(/^\s*\|(.*)\|\s*$/gm, function (_, row) { return row.replace(/\s*\|\s*/g, ', ') + '.'; })
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/https?:\/\/(?:www\.)?([^\s/<|*)]+)[^\s<|*)]*/g, '$1')
+      .replace(/^\s*(?:[-*•]|#{1,6}|\d+[.)])\s+/gm, '')
+      .replace(/[*`#]/g, '')
+      .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '')
+      .replace(/\s*[→·|]\s*/g, ', ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  /** An Indian voice if the device has one, and a male one if it can be told. */
+  function pickVoice(hindi) {
+    var voices = synth.getVoices();
+    var lang = function (v) { return v.lang.replace('_', '-').toLowerCase(); };
+    var fits = function (code) { return voices.filter(function (v) { return lang(v).indexOf(code) === 0; }); };
+    var list = hindi ? fits('hi') : fits('en-in');
+    if (!list.length && !hindi) list = fits('en');
+    return list.find(function (v) { return /\b(prabhat|ravi|rishi|madhur|hemant|male)\b/i.test(v.name); }) ||
+      list.find(function (v) { return v.default; }) || list[0] || null;
+  }
+  function speak(text) {
+    text = spoken(text);
+    if (!/[\p{L}\p{N}]/u.test(text)) return;
+    // Chrome cuts off long utterances, so long sentences go in pieces.
+    (text.match(/.{1,180}(?:\s|$)|\S{1,180}/g) || []).forEach(function (piece) {
+      var hindi = /[\u0900-\u097F]/.test(piece);
+      var u = new SpeechSynthesisUtterance(piece.trim());
+      var voice = pickVoice(hindi);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang.replace('_', '-') : hindi ? 'hi-IN' : 'en-IN';
+      u.onstart = function () { if (queue.indexOf(u) >= 0) talking = true; };
+      u.onend = u.onerror = function () {
+        var at = queue.indexOf(u);
+        if (at < 0) return; // stopped meanwhile
+        queue.splice(0, at + 1);
+        if (queue.length) return;
+        talking = false;
+        if (danceAfter) { danceAfter = false; happyUntil = performance.now() + 1500; trick('dance'); }
+      };
+      queue.push(u);
+      synth.speak(u);
+    });
+  }
+  function hush() {
+    talking = danceAfter = false;
+    queue = [];
+    if (canSpeak) synth.cancel();
+  }
+  /** iPhones only speak once speech has been started by a tap, so a silent one goes first. */
+  var unlocked = false;
+  function unlockVoice() {
+    if (unlocked || !voiceOn) return;
+    unlocked = true;
+    var u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    synth.speak(u);
+  }
+  /** Reads an answer sentence by sentence while it is still being written. */
+  function reader() {
+    var done = 0;
+    return function (answer, last) {
+      if (!voiceOn || !open || document.hidden) { done = answer.length; return; } // back midway: carry on from there
+      var ends = /[.!?:](?=\s)|।|\n/g, end;
+      ends.lastIndex = done;
+      while ((end = ends.exec(answer))) {
+        var piece = answer.slice(done, ends.lastIndex);
+        if (end[0] !== '\n' && (piece.length < 40 || /\b(?:Pvt|Ltd|Dr|Mr|Ms|vs|etc|e\.g|i\.e|[A-Z])\.$/.test(piece))) continue;
+        done = ends.lastIndex;
+        speak(piece);
+      }
+      if (last) { speak(answer.slice(done)); done = answer.length; }
+    };
+  }
+  function showVoice() {
+    if (!voiceBtn) return;
+    voiceBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z ' + (voiceOn ? 'M15.5 9a4.2 4.2 0 0 1 0 6 M18.2 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5 M21 9.5l-5 5') + '"/></svg>';
+    voiceBtn.setAttribute('aria-label', voiceOn ? 'Turn voice off' : 'Turn voice on');
+    voiceBtn.title = voiceOn ? 'Voice on' : 'Voice off';
+  }
+  if (canSpeak) {
+    synth.getVoices(); // starts loading the list, which arrives later
+    showVoice();
+    voiceBtn.onclick = function () {
+      voiceOn = !voiceOn;
+      try { localStorage.setItem(VOICE, voiceOn ? '1' : '0'); } catch (e) { /* not remembered */ }
+      if (voiceOn) unlockVoice(); else hush();
+      showVoice();
+    };
+    // Speech would otherwise go on after the visitor has left the page.
+    addEventListener('pagehide', hush);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { hush(); stopListening(); } });
+  }
+
+  // ---- Voice: asking by microphone ----------------------------------------------
+  var ear = null; // the recognition that is running
+  var MIC_PROBLEMS = {
+    'not-allowed': 'The microphone is blocked. Allow it in your browser\'s site settings, then try again.',
+    'service-not-allowed': 'Voice input is turned off in this browser. Type your question instead.',
+    'audio-capture': 'No microphone was found. Type your question instead.',
+    'no-speech': 'I didn\'t hear anything. Tap the mic and try again.',
+    'network': 'Voice input is not available right now. Type your question instead.',
+  };
+  function listening(on) {
+    mic.classList.toggle('on', on);
+    mic.setAttribute('aria-pressed', String(on));
+    mic.setAttribute('aria-label', on ? 'Stop and send' : 'Ask by voice');
+    mic.title = on ? 'Stop and send' : 'Ask by voice';
+  }
+  /** Drops the recording; whatever is in the box stays there. */
+  function stopListening() {
+    if (!ear) return;
+    var over = ear;
+    ear = null;
+    listening(false);
+    note.textContent = '';
+    over.abort();
+  }
+  function listen() {
+    if (ear) { ear.stop(); return; } // a second tap sends what was said so far
+    if (busy) return;
+    hush();
+    unlockVoice();
+    var mine = new Recognition(), typed = box.value.trim(), heard = '', problem = '';
+    mine.lang = /^hi/i.test(navigator.language) ? 'hi-IN' : 'en-IN';
+    mine.interimResults = true;
+    mine.onresult = function (e) {
+      if (ear !== mine) return;
+      heard = Array.prototype.map.call(e.results, function (r) { return r[0].transcript.trim(); }).join(' ').trim();
+      box.value = (typed ? typed + ' ' : '') + heard;
+      box.value = box.value.slice(0, MAX);
+      grow();
+      box.scrollTop = box.scrollHeight;
+    };
+    mine.onerror = function (e) { problem = MIC_PROBLEMS[e.error] || MIC_PROBLEMS.network; };
+    mine.onend = function () {
+      if (ear !== mine) return;
+      ear = null;
+      listening(false);
+      note.textContent = heard ? '' : problem || MIC_PROBLEMS['no-speech'];
+      if (heard) form.requestSubmit();
+    };
+    ear = mine;
+    listening(true);
+    note.textContent = 'Listening. Ask your question.';
+    try { mine.start(); } catch (e) { stopListening(); note.textContent = MIC_PROBLEMS.network; }
+  }
+  if (mic) mic.onclick = listen;
+
   // ---- Chat -----------------------------------------------------------------
   var chat = { id: uuid(), messages: [] };
   try { chat = JSON.parse(session(STORE)) || chat; } catch (e) { /* start fresh */ }
@@ -134,7 +302,7 @@
   function draw() {
     log.textContent = '';
     if (!chat.messages.length) {
-      add('assistant', "Hi! I'm Prahlad's AI agent. Ask me about his work, projects or skills, in English, Hindi or Hinglish.");
+      add('assistant', "Hi! I'm Prahlad's AI agent. Ask me about his work, projects or skills, in English, Hindi or Hinglish." + (Recognition ? ' Type, or tap the mic and talk to me.' : ''));
       var chips = el('div', 'ab-chips');
       CHIPS.forEach(function (q) {
         var chip = el('button');
@@ -148,11 +316,15 @@
     chat.messages.forEach(function (m) { add(m.role, m.text); });
     toEnd();
   }
-  function sendState() { send.disabled = Boolean(busy) || !box.value.trim(); }
+  function sendState() { send.disabled = Boolean(busy) || !box.value.trim(); if (mic) mic.disabled = Boolean(busy); }
 
   async function ask(question) {
     question = question.trim();
     if (!question || busy) return;
+    stopListening();
+    hush();
+    unlockVoice();
+    note.textContent = '';
     if (!chat.messages.length) log.textContent = '';
     var old = log.querySelector('.ab-failed');
     if (old) old.remove();
@@ -162,7 +334,7 @@
     log.append(node);
     toEnd();
     var mine = (busy = new AbortController());
-    var current = chat, answer = '', problem = '';
+    var current = chat, answer = '', problem = '', read = reader();
     mood = 'thinking';
     sendState();
 
@@ -175,9 +347,9 @@
       });
       if (res.status === 429) throw new Error('Too many questions in a short time. Wait a minute, then try again.');
       if (!res.ok || !res.body) throw new Error('The agent is not answering right now. Try again in a moment.');
-      var reader = res.body.getReader(), decoder = new TextDecoder(), buffer = '';
+      var body = res.body.getReader(), decoder = new TextDecoder(), buffer = '';
       for (;;) {
-        var part = await reader.read();
+        var part = await body.read();
         if (part.done) break;
         buffer += decoder.decode(part.value, { stream: true });
         var events = buffer.split('\n\n');
@@ -191,6 +363,7 @@
           var atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
           node.innerHTML = markdown(answer);
           if (atEnd) toEnd();
+          read(answer);
         }
       }
       if (!answer) problem = 'No answer came back. Try again.';
@@ -203,8 +376,9 @@
     mood = 'idle';
     if (answer) {
       current.messages.push({ role: 'assistant', text: answer });
-      happyUntil = performance.now() + 1500;
-      trick('dance');
+      read(answer, true);
+      if (queue.length) danceAfter = true; // once it has finished talking
+      else { happyUntil = performance.now() + 1500; trick('dance'); }
     }
     if (problem) {
       trick('shake');
@@ -227,6 +401,9 @@
 
   function newChat() {
     if (busy) busy.abort();
+    stopListening();
+    hush();
+    note.textContent = '';
     busy = null;
     mood = 'idle';
     chat = { id: uuid(), messages: [] };
@@ -249,7 +426,7 @@
     box.style.height = Math.min(box.scrollHeight, 118) + 'px';
     sendState();
   }
-  box.addEventListener('input', grow);
+  box.addEventListener('input', function () { stopListening(); grow(); }); // typing takes over from the mic
   box.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
   });
@@ -314,7 +491,11 @@
       happyUntil = performance.now() + 1200;
       // Focusing opens the keyboard on touch screens, so leave that to a tap.
       if (matchMedia('(hover: hover)').matches) box.focus({ preventScroll: true }); else log.focus({ preventScroll: true });
-    } else hit.focus({ preventScroll: true });
+    } else {
+      stopListening();
+      hush();
+      hit.focus({ preventScroll: true });
+    }
     if (!bot) place();
   }
   hit.addEventListener('click', function (e) {
@@ -425,7 +606,7 @@
     addEventListener(type, active, { passive: true, capture: true });
   });
   function direct(now) {
-    if (open || held || busy || show) { nextShow = Math.max(nextShow, now + 6000); return; }
+    if (open || held || busy || show || talking) { nextShow = Math.max(nextShow, now + 6000); return; }
     if (!asleep && now - lastActive > SLEEP_AFTER) {
       asleep = true;
       root.classList.add('asleep');
@@ -688,7 +869,7 @@
     if (size !== root.offsetWidth) { size = root.offsetWidth; bot.resize(size, size); }
     bot.frame(clock, dt, {
       lookX: look.x, lookY: look.y, vx: pos.vx, vy: pos.vy + scrollSpeed * 0.12,
-      mood: show ? 'project' : held ? 'grabbed' : now < dizzyUntil ? 'dizzy' : asleep ? 'sleep' : mood === 'idle' && now < happyUntil ? 'happy' : mood,
+      mood: show ? 'project' : held ? 'grabbed' : now < dizzyUntil ? 'dizzy' : asleep ? 'sleep' : talking ? 'talking' : mood === 'idle' && now < happyUntil ? 'happy' : mood,
     });
   }
   function run() { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }

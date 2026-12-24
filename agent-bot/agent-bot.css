@@ -72,6 +72,13 @@
 .ab-form textarea::placeholder { color: var(--muted); opacity: 1; }
 .ab-form button { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); color: var(--card); cursor: pointer; }
 .ab-form button:disabled { opacity: .35; cursor: default; }
+.ab-form .ab-mic { background: none; color: var(--text); }
+.ab-form .ab-mic:hover:enabled { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.ab-form .ab-mic.on, .ab-form .ab-mic.on:hover { background: #d92d20; color: #fff; animation: ab-mic 1.4s infinite; }
+@keyframes ab-mic { from { box-shadow: 0 0 0 0 rgba(217,45,32,.5); } to { box-shadow: 0 0 0 12px rgba(217,45,32,0); } }
+@media (prefers-reduced-motion: reduce) { .ab-form .ab-mic.on { animation: none; } }
+.ab-note { margin: 6px 18px 0; font-size: 14px; font-weight: 700; color: var(--text); }
+.ab-note:empty { display: none; }
 .ab-panel :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 /* Make room for the drone next to the "back to top" button. */
