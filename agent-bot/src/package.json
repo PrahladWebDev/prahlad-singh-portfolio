@@ -1,0 +1,12 @@
+{
+  "name": "agent-bot",
+  "private": true,
+  "description": "Source of the 3D assistant on prahladsingh.in",
+  "scripts": {
+    "build": "esbuild bot-3d.js --bundle --minify --format=esm --legal-comments=none --outfile=../bot-3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.180.0"
+  }
+}

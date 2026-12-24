@@ -124,3 +124,18 @@ Local testing: `cd server && npm i && node server.js`, then serve the site with 
 - **Deploy:** `cd server && npm install` (adds `sanitize-html`), add `ADMIN_EMAIL` to `.env`, add `client_max_body_size 8m;` to the `/api/` block (see `nginx-api.conf.example`), `pm2 reload`.
 - **Share links & previews:** `/articles/<slug>` is rendered by the Node server (`server.js` → "share pages"), which puts that article's title, excerpt and cover image into the page head so WhatsApp / LinkedIn / X show a proper preview. Old `/articles#<slug>` links keep working and are upgraded in the browser. **Requires the extra `location ^~ /articles/` block in nginx** (see `nginx-api.conf.example`). Set `SITE_URL` in `.env` if the domain ever changes. For best previews use a cover image under ~300 KB (WhatsApp skips big ones) — the editor already shrinks them.
 - After changing nginx: `sudo nginx -t && sudo systemctl reload nginx`. Test a link with LinkedIn's Post Inspector or `curl -s https://prahladsingh.in/articles/<slug> | grep og:`; WhatsApp caches previews, so a link shared before the fix may keep the old preview.
+
+## 3D assistant (`agent-bot/`)
+
+The floating robot drone that opens a chat with [aiagent.prahladsingh.in](https://aiagent.prahladsingh.in/).
+
+| File | What it is |
+|---|---|
+| `agent-bot.js` | Small loader: flying, speech bubble and chat window |
+| `agent-bot.css` | Styles, using the site's theme colours |
+| `bot-3d.js` | Built file with the 3D model, loaded after the page has finished |
+| `bot.webp` | Still picture for reduced motion, data saver or no WebGL |
+| `src/bot-3d.js` | The model itself. After a change, run `npm install` and `npm run build` in `agent-bot/src` |
+
+After changing any of these files, raise `?v=1` on both `agent-bot` lines in `index.html` so browsers fetch the new version.
+The agent must allow this site in its `CHAT_EMBED_ORIGINS` setting, which it does by default.
