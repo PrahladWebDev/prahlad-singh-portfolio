@@ -137,5 +137,7 @@ The floating robot drone that opens a chat with [aiagent.prahladsingh.in](https:
 | `bot.webp` | Still picture for reduced motion, data saver or no WebGL |
 | `src/bot-3d.js` | The model itself. After a change, run `npm install` and `npm run build` in `agent-bot/src` |
 
+Moves are listed in `TRICKS` (`src/bot-3d.js`) and `SHOWS` (`agent-bot.js`). To try one, open the browser console and run `prahladBot.trick('loop')`: roll, spin, loop, dance, wave, scan, eight, hop or shake.
+
 After changing any of these files, raise the `?v=` number on both `agent-bot` lines in `index.html` so browsers fetch the new version.
 The agent must allow this site in its `CHAT_EMBED_ORIGINS` setting, which it does by default.

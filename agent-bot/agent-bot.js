@@ -45,8 +45,8 @@
   hit.setAttribute('aria-label', 'Ask my AI agent about Prahlad');
   hit.setAttribute('aria-expanded', 'false');
   hit.setAttribute('aria-controls', 'agent-bot-panel');
-  var say = el('div', 'ab-say', '<button type="button" class="ab-say-open">Hi! Ask me anything about Prahlad.</button><button type="button" class="ab-say-x" aria-label="Close this message">×</button>');
-  root.append(hit, say);
+  var say = el('div', 'ab-say', '<button type="button" class="ab-say-open">Hi! Ask me anything about Prahlad.<small>Hold and drag to move me.</small></button><button type="button" class="ab-say-x" aria-label="Close this message">×</button>');
+  root.append(hit, say, el('span', 'ab-zz', 'z'), el('span', 'ab-zz', 'z'));
 
   var panel = el('section', 'ab-panel',
     '<header class="ab-head"><h2>Ask about Prahlad</h2>' +
@@ -62,7 +62,6 @@
   var $ = function (q) { return panel.querySelector(q); };
   var log = $('.ab-log'), form = $('.ab-form'), box = $('textarea'), send = $('.ab-form button');
   document.body.append(root, panel);
-  document.body.classList.add('has-agent-bot');
 
   // ---- Markdown, only what the agent writes. Escaped first, so an answer
   // can never put HTML on the page. ------------------------------------------
@@ -201,8 +200,10 @@
     if (answer) {
       current.messages.push({ role: 'assistant', text: answer });
       happyUntil = performance.now() + 1500;
+      trick('dance');
     }
     if (problem) {
+      trick('shake');
       if (!answer) { node.remove(); current.messages.pop(); }
       var failed = el('div', 'ab-bot ab-failed');
       failed.setAttribute('role', 'alert');
@@ -268,9 +269,25 @@
     panel.style.bottom = 'auto';
     panel.style.height = view.height - root.offsetHeight - 14 + 'px';
   }
+  /** Where the drone may rest: beside the sidebar and below the top bar. */
+  function area() {
+    var side = innerWidth > 900 && document.querySelector('aside');
+    var left = (side ? Math.max(0, side.getBoundingClientRect().right) : 0) + 2;
+    return {
+      left: left,
+      top: 54,
+      right: Math.max(left, document.documentElement.clientWidth - root.offsetWidth - (innerWidth <= 720 ? 2 : 6)),
+      bottom: Math.max(54, innerHeight - root.offsetHeight - 12),
+    };
+  }
   function target() {
     var w = root.offsetWidth, h = root.offsetHeight, small = innerWidth <= 720;
-    if (!open) return { x: document.documentElement.clientWidth - w - (small ? 2 : 6), y: innerHeight - h - 12 };
+    if (held) return { x: held.x - held.dx, y: held.y - held.dy };
+    if (!open) {
+      var a = area();
+      // `spot` is a share of the free space, so it fits any window size.
+      return spot ? { x: a.left + (a.right - a.left) * spot.x, y: a.top + (a.bottom - a.top) * spot.y } : { x: a.right, y: a.bottom };
+    }
     // Hovers just over the top edge of the chat window. offsetTop/Left ignore
     // the opening animation, so the drone heads for the final place at once.
     return { x: panel.offsetLeft + panel.offsetWidth / 2 - w / 2, y: panel.offsetTop - h + (small ? 14 : 26) };
@@ -293,7 +310,126 @@
     } else hit.focus({ preventScroll: true });
     if (!bot) place();
   }
-  hit.addEventListener('click', function () { toggle(!open); });
+  hit.addEventListener('click', function (e) {
+    if (justDragged) { e.preventDefault(); return; }
+    toggle(!open);
+  });
+
+  // ---- Hold and move ----------------------------------------------------------
+  var SPOT = 'prahlad-agent-spot';
+  var spot = null, held = null, press = null, justDragged = false, turns = 0, dizzyUntil = 0;
+  try { spot = JSON.parse(localStorage.getItem(SPOT)); } catch (e) { /* default corner */ }
+  if (spot && !(spot.x >= 0 && spot.x <= 1 && spot.y >= 0 && spot.y <= 1)) spot = null;
+
+  /** Remembers a place on the page (top left corner of the drone, in px). */
+  function settle(x, y) {
+    var a = area();
+    var share = function (value, from, to) { return Math.max(0, Math.min(1, (value - from) / Math.max(1, to - from))); };
+    spot = { x: share(x, a.left, a.right), y: share(y, a.top, a.bottom) };
+    try { localStorage.setItem(SPOT, JSON.stringify(spot)); } catch (e) { /* not remembered */ }
+    sides();
+  }
+  /** Which side the bubble opens to, and whether "back to top" must step aside. */
+  function sides() {
+    var x = spot ? spot.x : 1, y = spot ? spot.y : 1;
+    root.classList.toggle('at-left', x < 0.45);
+    root.classList.toggle('at-top', y < 0.2);
+    document.body.classList.toggle('agent-bot-corner', x > 0.7 && y > 0.75);
+  }
+  sides();
+
+  hit.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    justDragged = false;
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    hit.setPointerCapture(e.pointerId);
+    active();
+  });
+  hit.addEventListener('pointermove', function (e) {
+    if (!press || e.pointerId !== press.id) return;
+    if (!held) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 7) return; // still a click
+      held = { dx: press.x - pos.x, dy: press.y - pos.y, dir: 0, lastX: e.clientX };
+      turns = 0;
+      hideSay();
+      root.classList.add('held');
+    }
+    held.x = e.clientX;
+    held.y = e.clientY;
+    // Shaking it from side to side makes it dizzy.
+    var step = e.clientX - held.lastX;
+    if (Math.abs(step) > 14) {
+      if (held.dir && Math.sign(step) !== held.dir) turns += 1;
+      held.dir = Math.sign(step);
+      held.lastX = e.clientX;
+    }
+    active();
+    if (!bot) place();
+  });
+  function drop() {
+    press = null;
+    if (!held) return;
+    held = null;
+    justDragged = true;
+    setTimeout(function () { justDragged = false; }, 60); // the click that follows a drag
+    root.classList.remove('held');
+    // Lands a little further along if it was thrown. With the chat open it
+    // just returns to the chat window.
+    if (!open) settle(pos.x + pos.vx * 0.13, pos.y + pos.vy * 0.13);
+    if (turns >= 5) dizzyUntil = performance.now() + 2600;
+    else trick('hop');
+    if (!bot) place();
+  }
+  hit.addEventListener('pointerup', drop);
+  hit.addEventListener('pointercancel', drop);
+  hit.addEventListener('keydown', function (e) {
+    var step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!step || open) return;
+    e.preventDefault();
+    var at = target();
+    settle(at.x + step[0] * 50, at.y + step[1] * 50);
+    if (!bot) place();
+  });
+
+  // ---- Little shows ------------------------------------------------------------
+  var SHOWS = ['roll', 'spin', 'loop', 'dance', 'wave', 'scan', 'eight'];
+  var nextShow = 0, eight = 0, lastShow = '', lastActive = performance.now(), asleep = false;
+  var SLEEP_AFTER = 50000;
+
+  function trick(name) {
+    if (!bot) return;
+    if (name === 'eight') { eight = 0.0001; return; }
+    bot.play(name);
+  }
+  /** Any sign of life on the page; also wakes it up. */
+  function active() {
+    lastActive = performance.now();
+    if (asleep) {
+      asleep = false;
+      root.classList.remove('asleep');
+      trick('hop');
+      nextShow = lastActive + 9000;
+    }
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (type) {
+    addEventListener(type, active, { passive: true, capture: true });
+  });
+  function direct(now) {
+    if (open || held || busy) { nextShow = Math.max(nextShow, now + 6000); return; }
+    if (!asleep && now - lastActive > SLEEP_AFTER) {
+      asleep = true;
+      root.classList.add('asleep');
+      hideSay();
+    }
+    if (asleep || say.classList.contains('show')) return;
+    if (!nextShow) nextShow = now + 7000;
+    if (now > nextShow) {
+      var left = SHOWS.filter(function (s) { return s !== lastShow; });
+      lastShow = left[Math.floor(Math.random() * left.length)];
+      trick(lastShow);
+      nextShow = now + 11000 + Math.random() * 8000;
+    }
+  }
 
   var sayTimer;
   function hideSay() { clearTimeout(sayTimer); say.classList.remove('show'); session('prahlad-agent-hi', '1'); }
@@ -322,9 +458,13 @@
   // ---- 3D ---------------------------------------------------------------------
   var slow = 0, frames = 0; // to notice devices that can't keep up
   var bot = null, raf = 0, last = 0, clock = 0, size = 0;
+  var lastWave = 0;
   var pointer = null, look = { x: -0.4, y: 0.05 }, scrollSpeed = 0, lastScroll = scrollY;
   addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') pointer = { x: e.clientX, y: e.clientY, at: performance.now() }; }, { passive: true });
-  hit.addEventListener('pointerenter', function () { happyUntil = performance.now() + 1600; });
+  hit.addEventListener('pointerenter', function () {
+    happyUntil = performance.now() + 1600;
+    if (!open && !held && performance.now() - lastWave > 6000) { lastWave = performance.now(); trick('wave'); }
+  });
 
   function accent() { return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff8f7a'; }
 
@@ -338,13 +478,27 @@
     last = now;
     clock += dt;
 
+    direct(now);
+
     // Spring towards the target; the speed it reaches is what tilts it.
     var to = target();
-    if (!open) { to.x += Math.sin(clock * 0.5) * 5 - 5; to.y += Math.sin(clock * 0.37 + 1) * 4 - 4; }
+    if (!open && !held && !asleep) { to.x += Math.sin(clock * 0.5) * 5 - 5; to.y += Math.sin(clock * 0.37 + 1) * 4 - 4; }
+    if (eight) {
+      // A lazy figure of eight, always towards the middle of the page.
+      eight += dt / 5;
+      if (eight >= 1 || open || held) eight = 0;
+      else {
+        var size8 = Math.min(150, innerWidth * 0.18), turn = eight * Math.PI * 2, grow = Math.sin(eight * Math.PI);
+        to.x += (to.x > innerWidth / 2 ? -1 : 1) * size8 * grow * (1 - Math.cos(turn)) * 0.6;
+        to.y += (to.y > innerHeight / 2 ? -1 : 1) * size8 * 0.55 * grow * Math.abs(Math.sin(turn * 1.5));
+      }
+    }
+    // Held, it follows the hand closely; free, it glides.
+    var pull = held ? 170 : 34, drag = held ? 19 : 8.6;
     var steps = 2, h = dt / steps;
     for (var i = 0; i < steps; i++) {
-      pos.vx += ((to.x - pos.x) * 34 - pos.vx * 8.6) * h;
-      pos.vy += ((to.y - pos.y) * 34 - pos.vy * 8.6) * h;
+      pos.vx += ((to.x - pos.x) * pull - pos.vx * drag) * h;
+      pos.vy += ((to.y - pos.y) * pull - pos.vy * drag) * h;
       pos.x += pos.vx * h;
       pos.y += pos.vy * h;
     }
@@ -352,7 +506,7 @@
     var speed = dt ? (scrollY - lastScroll) / dt : 0;
     lastScroll = scrollY;
     scrollSpeed += (Math.max(-2500, Math.min(2500, speed)) - scrollSpeed) * Math.min(1, dt * 8);
-    root.style.transform = 'translate(' + pos.x.toFixed(2) + 'px,' + (pos.y - (open ? 0 : scrollSpeed * 0.006)).toFixed(2) + 'px)';
+    root.style.transform = 'translate(' + pos.x.toFixed(2) + 'px,' + (pos.y - (open || held ? 0 : scrollSpeed * 0.006)).toFixed(2) + 'px)';
 
     if (pointer && now - pointer.at < 6000) {
       look.x = Math.max(-1, Math.min(1, (pointer.x - pos.x - root.offsetWidth / 2) / 420));
@@ -361,10 +515,10 @@
       look.x = (open ? 0 : -0.4) + Math.sin(clock * 0.45) * 0.3;
       look.y = (open ? 0.5 : 0.05) + Math.sin(clock * 0.31) * 0.12;
     }
-    if (size !== root.offsetWidth) { size = root.offsetWidth; bot.resize(size, root.offsetHeight); }
+    if (size !== root.offsetWidth) { size = root.offsetWidth; bot.resize(size, size); }
     bot.frame(clock, dt, {
       lookX: look.x, lookY: look.y, vx: pos.vx, vy: pos.vy + scrollSpeed * 0.12,
-      mood: mood === 'idle' && now < happyUntil ? 'happy' : mood,
+      mood: held ? 'grabbed' : now < dizzyUntil ? 'dizzy' : asleep ? 'sleep' : mood === 'idle' && now < happyUntil ? 'happy' : mood,
     });
   }
   function run() { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
@@ -389,7 +543,7 @@
     try {
       var lib = await import(BASE + 'bot-3d.js' + VERSION);
       size = root.offsetWidth;
-      var made = lib.createBot(canvas, { accent: accent(), width: size, height: root.offsetHeight });
+      var made = lib.createBot(canvas, { accent: accent(), width: size, height: size });
       root.prepend(canvas);
       bot = made;
     } catch (err) { showPicture(); return; }
@@ -400,7 +554,7 @@
     root.classList.add('on');
     run();
     document.addEventListener('visibilitychange', function () { if (!bot) return; if (document.hidden) cancelAnimationFrame(raf); else run(); });
-    new MutationObserver(function () { if (bot) bot.setAccent(accent()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(function () { if (bot) { bot.setAccent(accent()); trick('spin'); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     setTimeout(greet, 3000);
   }
 
@@ -408,5 +562,6 @@
     if (still || saveData) showPicture();
     else (window.requestIdleCallback || setTimeout)(start3D, { timeout: 2500 });
   }
+  window.prahladBot = { trick: trick, sleep: function () { lastActive = -SLEEP_AFTER; } }; // handy for testing
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
 })();

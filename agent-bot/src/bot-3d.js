@@ -258,8 +258,11 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
     happy.visible = false;
     const halo = light(0x2fd6ee, 0.62, eye, 0, 0, 0.03);
     halo.material.opacity = 0.5;
+    const dizzy = mesh(new TorusGeometry(0.075, 0.022, 10, 32, Math.PI * 1.55), mat.eye, eye);
+    dizzy.scale.z = 0.3;
+    dizzy.visible = false;
     face.add(eye);
-    return { eye, open, happy, halo };
+    return { eye, open, happy, dizzy, halo };
   });
   // A small bar that moves while it "speaks".
   const mouth = mesh(new CapsuleGeometry(0.016, 0.1, 4, 10), mat.eye, face, 0, -0.2, frontZ(0, -0.2) + 0.022);
@@ -350,35 +353,79 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
     color: 0x0a1030, roughness: 0.03, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6,
   }), eyeball, 0, 0, 0.088);
   lens.rotation.x = Math.PI / 2;
+  const scanLight = light(0x6fe9ff, 0.7, eyeball, 0, 0, 0.24);
 
   // ---- Animation ----------------------------------------------------------
   const ease = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
-  const now = { yaw: -0.3, pitch: 0, bank: 0, lean: 0, spin: 26, happy: 0 };
+  const now = { yaw: -0.3, pitch: 0, bank: 0, lean: 0, spin: 26, sleep: 0, held: 0 };
   let nextBlink = 2.5;
+
+  // Tricks: one full turn or a short routine, eased so it starts and ends at
+  // rest. Each returns what to add to the normal pose at progress 0..1.
+  const TAU = Math.PI * 2;
+  const smooth = (p) => p * p * p * (p * (p * 6 - 15) + 10);
+  const bell = (p) => Math.sin(p * Math.PI);
+  const TRICKS = {
+    roll: [1.25, (p) => ({ z: -TAU * smooth(p), y: bell(p) * 0.12, happy: true })],
+    spin: [1.3, (p) => ({ yaw: TAU * smooth(p), y: bell(p) * 0.16, happy: true })],
+    loop: [1.4, (p) => ({ x: -TAU * smooth(p), y: Math.sin(p * TAU) * 0.22 + bell(p) * 0.1, happy: true })],
+    dance: [3.2, (p, t) => ({ z: Math.sin(t * 7.5) * 0.24 * bell(p), sx: Math.sin(t * 3.75) * 0.22 * bell(p), y: Math.abs(Math.sin(t * 7.5)) * 0.13 * bell(p), happy: true })],
+    wave: [1.8, (p, t) => ({ z: Math.sin(t * 14) * 0.26 * bell(p), happy: true })],
+    scan: [3.4, (p) => ({ look: Math.sin(p * TAU) * 1.05, x: 0.12 * bell(p), scan: bell(p) })],
+    hop: [0.7, (p) => ({ y: bell(p) * 0.34, wide: true })],
+    shake: [0.9, (p) => ({ look: Math.sin(p * TAU * 3) * 0.5 * bell(p) })],
+  };
+  let trick = null;
+  function play(name) {
+    if (!TRICKS[name]) return 0;
+    trick = { name, at: 0 };
+    return TRICKS[name][0];
+  }
 
   function resize(w, h) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Same size on screen whatever the canvas height: extra height is room to roll.
+    camera.fov = (Math.atan(0.2592 / camera.aspect) * 360) / Math.PI;
     camera.updateProjectionMatrix();
   }
 
   /**
    * Draws one frame. `s`: lookX/lookY (-1..1, where to look), vx/vy (how
    * fast it is moving, for banking), mood ('idle' | 'happy' | 'thinking' |
-   * 'talking').
+   * 'talking' | 'sleep' | 'grabbed' | 'dizzy').
    */
   function frame(t, dt, s) {
-    now.yaw = ease(now.yaw, s.lookX * 0.62, 6, dt);
-    now.pitch = ease(now.pitch, s.lookY * 0.34, 6, dt);
-    now.bank = ease(now.bank, Math.max(-0.34, Math.min(0.34, -s.vx * 0.0009)), 7, dt);
+    let pose = {};
+    if (trick) {
+      const [length, shape] = TRICKS[trick.name];
+      trick.at += dt / length;
+      if (trick.at >= 1) trick = null;
+      else pose = shape(trick.at, t);
+    }
+    const asleep = s.mood === 'sleep', held = s.mood === 'grabbed', dizzy = s.mood === 'dizzy';
+    now.sleep = ease(now.sleep, asleep ? 1 : 0, 2.2, dt);
+    now.held = ease(now.held, held ? 1 : 0, 9, dt);
+    now.yaw = ease(now.yaw, pose.look ?? (asleep ? -0.2 : s.lookX * 0.62), pose.look === undefined ? 6 : 14, dt);
+    now.pitch = ease(now.pitch, asleep ? 0.34 : s.lookY * 0.34, asleep ? 2 : 6, dt);
+    const maxBank = held ? 0.7 : 0.34;
+    now.bank = ease(now.bank, Math.max(-maxBank, Math.min(maxBank, -s.vx * 0.0009)), 7, dt);
+    now.spin = ease(now.spin, asleep ? 13 : held ? 44 : trick ? 38 : 26, 3, dt);
     now.lean = ease(now.lean, Math.max(-0.3, Math.min(0.3, s.vy * 0.0006)), 7, dt);
 
     // Hover: two slow waves that never line up, so it does not look looped.
-    drone.position.y = 0.09 + Math.sin(t * 1.55) * 0.055 + Math.sin(t * 0.83 + 1) * 0.035;
-    drone.position.x = Math.sin(t * 0.62) * 0.035;
-    drone.rotation.set(0.03 + now.lean + Math.sin(t * 1.1) * 0.018, now.yaw * 0.35, now.bank + Math.sin(t * 0.9 + 2) * 0.026);
+    const calm = 1 - now.sleep * 0.45;
+    drone.position.y = 0.09 + (Math.sin(t * 1.55) * 0.055 + Math.sin(t * 0.83 + 1) * 0.035) * calm - now.sleep * 0.16 + (pose.y ?? 0);
+    drone.position.x = Math.sin(t * 0.62) * 0.035 + (pose.sx ?? 0);
+    drone.rotation.set(
+      0.03 + now.lean + Math.sin(t * 1.1) * 0.018 + (pose.x ?? 0),
+      now.yaw * 0.35 + (pose.yaw ?? 0),
+      // Held in the air it struggles a little; dizzy, it wobbles in circles.
+      now.bank + Math.sin(t * 0.9 + 2) * 0.026 * calm + Math.sin(t * 21) * 0.035 * now.held + (dizzy ? Math.sin(t * 5) * 0.16 : 0) + (pose.z ?? 0)
+    );
     head.rotation.set(now.pitch, now.yaw * 0.65, s.mood === 'thinking' ? Math.sin(t * 1.7) * 0.07 : 0);
+    if (dizzy) head.rotation.y += Math.cos(t * 5) * 0.22;
     if (s.mood === 'talking') head.rotation.x += Math.sin(t * 9) * 0.022;
     eyeball.rotation.set(now.pitch * 1.3 + 0.12, now.yaw * 0.9, 0);
 
@@ -388,20 +435,26 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
     }
 
     // Eyes: follow, blink, smile.
-    const happy = s.mood === 'happy';
+    const happy = !dizzy && !held && (s.mood === 'happy' || Boolean(pose.happy));
+    const wide = held || Boolean(pose.wide);
     if (t > nextBlink) nextBlink = t + 2.2 + Math.random() * 3.6;
     const untilBlink = nextBlink - t;
     const lid = untilBlink < 0.16 ? Math.max(0.08, Math.abs(untilBlink - 0.08) / 0.08) : 1;
     face.position.set(now.yaw * 0.07, -now.pitch * 0.1, 0);
     eyes.forEach((e, i) => {
-      e.open.visible = !happy;
+      e.open.visible = !happy && !dizzy;
       e.happy.visible = happy;
+      e.dizzy.visible = dizzy;
+      e.dizzy.rotation.z = -t * 9 * (i ? 1 : -1);
       const think = s.mood === 'thinking' ? 0.45 + 0.3 * Math.sin(t * 6 + i * 1.6) : 1;
-      e.open.scale.set(1, happy ? 1 : Math.min(lid, think), 0.12);
-      e.halo.material.opacity = 0.42 * (happy ? 1 : Math.min(lid, think)) + 0.08;
+      const openness = Math.min(lid, think, 1 - now.sleep * 0.93);
+      e.open.scale.set(wide ? 1.3 : 1 + now.sleep * 0.35, wide ? 1.12 : openness, 0.12);
+      e.halo.material.opacity = 0.42 * (happy || dizzy || wide ? 1 : openness) + 0.08;
     });
-    mouth.visible = s.mood === 'talking' || s.mood === 'happy';
-    mouth.scale.set(s.mood === 'talking' ? 1 + Math.abs(Math.sin(t * 13)) * 1.6 : 1, s.mood === 'talking' ? 0.7 + Math.abs(Math.sin(t * 8.3)) * 0.8 : 1.1, 1);
+    mouth.visible = s.mood === 'talking' || happy || wide || dizzy;
+    mouth.scale.set(s.mood === 'talking' ? 1 + Math.abs(Math.sin(t * 13)) * 1.6 : wide ? 0.45 : 1, s.mood === 'talking' ? 0.7 + Math.abs(Math.sin(t * 8.3)) * 0.8 : 1.1, 1);
+    // The camera light comes on while it scans.
+    scanLight.material.opacity = (pose.scan ?? 0) * 0.9;
     tip.material.opacity = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6);
 
     renderer.render(scene, camera);
@@ -416,5 +469,5 @@ export function createBot(canvas, { accent = '#ff8f7a', width, height }) {
 
   resize(width, height);
   setAccent(accent);
-  return { frame, resize, setAccent, canvas: renderer.domElement };
+  return { frame, resize, setAccent, play, canvas: renderer.domElement };
 }
