@@ -2358,7 +2358,7 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
           <div class="exp-hl"><span>Web</span><span>Mobile</span><span>Desktop</span><span>CLI</span></div>
           <div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-react"/></svg>React Native</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-springboot"/></svg>Spring Boot</span><span class="chip"><svg aria-hidden="true"><use href="#sk-googleplay"/></svg>Google Play</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-githubactions"/></svg>GitHub Actions</span></div>
           <ul class="exp-list">
-            <li>Designed, built and shipped <b data-proj-count>20</b> full-stack projects across web, mobile, desktop and CLI.</li>
+            <li>Designed, built and shipped <b data-proj-count>21</b> full-stack projects across web, mobile, desktop and CLI.</li>
             <li>Published apps to Google Play and the Microsoft Store, with privacy policies and self-hosted download options.</li>
             <li>Run self-hosted VPS deployments with Nginx and GitHub Actions auto-deploy, including this portfolio.</li>
           </ul>
@@ -2974,6 +2974,23 @@ const PROJECTS = [
     ],
     stack: ['Next.js','React 19','MongoDB','Mongoose','Zod','Sharp','JWT','Nginx','GitHub Actions'],
     links: [{label:'LIVE DEMO', icon:'demo', url:'https://ansuljhi.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/ansuljhi'}]
+  },
+  {
+    name: 'PDF Jugaad', num: '21', type: 'Web App',
+    deployed: { status: true, label: 'LIVE ON VPS' },
+    tagline: 'A PDF Editor That Never Uploads Your Files · Vue 3 + WebAssembly',
+    desc: 'Most online PDF tools ask you to upload your PAN card or rent agreement to a server. This one does every job inside the browser, so the file never leaves your device. It edits, signs, shrinks and protects PDFs in Hindi and English, with no sign-up.',
+    features: [
+      'Edits the text already in a PDF, in Hindi or English; after each edit the page is read back and redrawn, and if anything else on it changed the edit is redone another way or refused',
+      'Redaction that deletes the words instead of covering them, and finds Aadhaar, PAN, phone, email, UPI and card numbers for you',
+      'Compresses to a size you choose, such as under 100 KB for a government form',
+      'Reads scanned pages in Hindi and English (OCR) without sending them anywhere',
+      'Signatures you draw, type or take from a photo, plus form filling, page tools, comparing two files and converting to other formats',
+      'PDFium, qpdf and Tesseract run as WebAssembly in Web Workers, so the page stays responsive during heavy jobs',
+      'Tried on 1,175 public PDFs, many of them broken on purpose; 25 automated tests run before every deploy'
+    ],
+    stack: ['Vue 3','Vite','WebAssembly','PDFium','pdf-lib','Tesseract.js','Web Workers','Nginx','GitHub Actions'],
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://pdf.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/pdf-jugaad'}]
   }
 ];
 
