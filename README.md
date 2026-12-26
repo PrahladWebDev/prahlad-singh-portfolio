@@ -134,6 +134,8 @@ The floating robot drone that opens a chat with [aiagent.prahladsingh.in](https:
 | `agent-bot.js` | Small loader: flying, speech bubble and chat window |
 | `agent-bot.css` | Styles, using the site's theme colours |
 | `bot-3d.js` | Built file with the 3D model, loaded after the page has finished |
+| `voice/` | Recorded lines: the hello and the hologram show |
+| `src/make-voice.py` | Makes those recordings with Kokoro-82M. Change a line there and run it again |
 | `bot.webp` | Still picture for reduced motion, data saver or no WebGL |
 | `src/bot-3d.js` | The model itself. After a change, run `npm install` and `npm run build` in `agent-bot/src` |
 
@@ -141,6 +143,11 @@ Moves are listed in `TRICKS` (`src/bot-3d.js`) and `SHOWS` (`agent-bot.js`). To 
 
 After changing any of these files, raise the `?v=` number on both `agent-bot` lines in `index.html` so browsers fetch the new version.
 The agent must allow this site in its `CHAT_EMBED_ORIGINS` setting, which it does by default.
+
+**Recorded voice.** The hello (once per visit, when the chat is first opened) and the three lines of the hologram show
+are spoken by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model. They are recorded
+beforehand, so visitors download about 100 KB of MP3 and never the 325 MB model. The speaker button in the chat turns
+them off, and the Sound button in the show mutes them.
 
 **Voice.** The bot reads its answers aloud, sentence by sentence as they arrive, and its mouth moves while it talks. The
 speaker button in the chat header turns this off and is remembered. The mic button next to the message box takes a
@@ -154,5 +161,5 @@ scan light glows the drone also offers it. It ends with Close, Escape or a click
 `index.html`. To see it right away, run `prahladBot.show()` in the browser console. three.js is in
 `agent-bot/shared-*.js`, which both 3D files use, so commit that file together with them after a build.
 
-The show has sound, made in the browser with the Web Audio API (`agent-bot/src/hologram-sound.js`, no audio files). The
+The show's music and effects are made in the browser with the Web Audio API (`agent-bot/src/hologram-sound.js`). The
 Sound on/off button in the show is remembered for the next visit.

@@ -6,7 +6,8 @@
  * reduced motion, save data or have no WebGL get a still picture of the
  * same drone; the chat works either way.
  *
- * Voice uses the browser's own speech features: answers are read aloud, and
+ * Voice: the lines that never change are small recordings (voice/, made by
+ * src/make-voice.py). Answers are read aloud with the browser's own speech, and
  * the microphone button takes a spoken question. Where a browser lacks one of
  * them, its button is simply not shown.
  */
@@ -181,8 +182,19 @@
       synth.speak(u);
     });
   }
+  /** The recorded hello, once per visit, when the chat is first opened. */
+  var hello = null;
+  function sayHello() {
+    if (!voiceOn || saveData || chat.messages.length || session('prahlad-agent-hello')) return;
+    session('prahlad-agent-hello', '1');
+    var mine = (hello = new Audio(BASE + 'voice/hello.mp3' + VERSION));
+    mine.onplaying = function () { if (hello === mine) talking = true; };
+    mine.onended = mine.onerror = function () { if (hello === mine) { hello = null; talking = false; } };
+    mine.play().catch(mine.onerror); // blocked or offline: the same words are in the chat
+  }
   function hush() {
     talking = danceAfter = false;
+    if (hello) { hello.pause(); hello = null; }
     queue = [];
     if (canSpeak) synth.cancel();
   }
@@ -489,6 +501,7 @@
       if (!log.childNodes.length) draw();
       toEnd();
       happyUntil = performance.now() + 1200;
+      sayHello();
       // Focusing opens the keyboard on touch screens, so leave that to a tap.
       if (matchMedia('(hover: hover)').matches) box.focus({ preventScroll: true }); else log.focus({ preventScroll: true });
     } else {
@@ -694,7 +707,39 @@
       return audio;
     } catch (e) { return null; }
   }
+  /** The show's recorded lines. `say` waits for its clip, so a slow download never cuts into the next scene. */
+  function narrator(audio, quiet) {
+    var on = Boolean(audio && !saveData);
+    try { if (localStorage.getItem(VOICE) === '0') on = false; } catch (e) { /* on each time */ }
+    if (!on) return { say: function () {}, mute: function () {}, stop: function () {} };
+    var level = audio.createGain(), clips = {}, playing = null, turn = 0;
+    level.gain.value = quiet ? 0 : 1;
+    level.connect(audio.destination);
+    ['face', 'number', 'globe'].forEach(function (name) {
+      clips[name] = fetch(BASE + 'voice/' + name + '.mp3' + VERSION)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(function (data) { return audio.decodeAudioData(data); })
+        .catch(function () { return null; }); // the caption says it anyway
+    });
+    function stop() { turn += 1; if (playing) { playing.stop(); playing = null; } }
+    return {
+      say: function (name) {
+        stop();
+        var mine = turn, asked = audio.currentTime;
+        clips[name].then(function (clip) {
+          if (!clip || mine !== turn || audio.state === 'closed' || audio.currentTime - asked > 1) return;
+          playing = audio.createBufferSource();
+          playing.buffer = clip;
+          playing.connect(level);
+          playing.start(Math.max(audio.currentTime, asked + 0.7)); // once the caption is in
+        });
+      },
+      mute: function (value) { level.gain.setTargetAtTime(value ? 0 : 1, audio.currentTime, 0.04); },
+      stop: stop,
+    };
+  }
   function closeAudio(over, wait) {
+    over.voice.stop();
     document.removeEventListener('visibilitychange', over.hush);
     if (over.audio) setTimeout(function () { over.audio.close().catch(function () {}); }, wait);
   }
@@ -713,7 +758,7 @@
     stage.setAttribute('aria-label', 'Hologram show');
     document.body.append(stage);
     root.classList.add('showing');
-    show = { stage: stage, holo: null, at: performance.now(), audio: audio };
+    show = { stage: stage, holo: null, at: performance.now(), audio: audio, voice: narrator(audio, quiet) };
     // Another tab or app in front: the picture stops, so the sound must too.
     show.hush = function () {
       if (!audio || audio.state === 'closed') return;
@@ -728,6 +773,7 @@
         quiet = muted(!quiet);
         label();
         audio.resume().catch(function () {});
+        mine.voice.mute(quiet);
         if (mine.holo) mine.holo.mute(quiet);
       };
     }
@@ -739,6 +785,7 @@
       globe: ['Built in Gurgaon, India', 'Pick a project to open it'],
     };
     var tell = function (name) {
+      mine.voice.say(name);
       caption.classList.remove('in');
       setTimeout(function () { caption.innerHTML = '<b>' + words[name][0] + '</b>' + words[name][1]; caption.classList.add('in'); }, 500);
     };
@@ -797,6 +844,7 @@
     removeEventListener('keydown', over.keys, true);
     root.classList.remove('showing');
     over.stage.classList.remove('in');
+    over.voice.stop();
     if (over.holo) over.holo.close(); else { setTimeout(function () { over.stage.remove(); }, 500); closeAudio(over, 0); }
     hit.focus({ preventScroll: true });
     happyUntil = performance.now() + 1800;
