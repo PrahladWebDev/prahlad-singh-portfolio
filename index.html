@@ -2107,6 +2107,37 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
         </div>
       </div>
 
+      <div class="spotlight reveal" id="spotlight-bareilly">
+        <div class="spot-eyebrow">★ FEATURED PROJECT</div>
+        <div class="spot-main">
+          <div class="spot-icon"><img src="/store/bareilly-3d.svg" alt="Bareilly 3D icon" width="84" height="84" loading="lazy"></div>
+          <div>
+            <h3 class="spot-name">Bareilly 3D</h3>
+            <div class="spot-tag">My Hometown as a 3D World · Three.js</div>
+            <p class="spot-desc">I rebuilt Bareilly in the browser from real map and satellite data. Walk the bazaar and talk to people, drive a UP Roadways bus, take the train to Kathgodam, or fly over Nainital.</p>
+          </div>
+        </div>
+        <div class="spot-media" id="spot-media-bareilly" role="button" tabindex="0" style="aspect-ratio:1280 / 698" aria-label="Bareilly 3D demo video — click to pause or play">
+          <video id="spot-video-bareilly" muted loop playsinline preload="none" poster="/store/bareilly-3d-demo-poster.webp" aria-label="Screen recording of Bareilly 3D: Jhumka Tiraha, walking in the bazaar, driving a bus, the train to Kathgodam, flying over the city, Naini Lake and the city at night">
+            <source src="/store/bareilly-3d-demo.webm" type="video/webm">
+            <source src="/store/bareilly-3d-demo.mp4" type="video/mp4">
+          </video>
+          <span class="spot-pp" aria-hidden="true">
+            <svg class="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </div>
+        <div class="spot-stats">
+          <div><b>280,000+</b><span>houses at real positions</span></div>
+          <div><b>84</b><span>places</span></div>
+          <div><b>105 km</b><span>of railway to Kathgodam</span></div>
+        </div>
+        <div class="chip-row">
+          <span class="chip">Three.js</span><span class="chip">WebGL</span><span class="chip">GLSL</span><span class="chip">JavaScript</span><span class="chip">OpenStreetMap</span><span class="chip">Nginx</span><span class="chip">GitHub Actions</span>
+        </div>
+        <div class="hero-cta" id="spot-links-bareilly"></div>
+      </div>
+
       <div class="spotlight reveal" id="spotlight">
         <div class="spot-eyebrow">★ FEATURED PROJECT</div>
         <div class="spot-main">
@@ -2991,6 +3022,24 @@ const PROJECTS = [
     ],
     stack: ['Vue 3','Vite','WebAssembly','PDFium','pdf-lib','Tesseract.js','Web Workers','Nginx','GitHub Actions'],
     links: [{label:'LIVE DEMO', icon:'demo', url:'https://pdf.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/pdf-jugaad'}]
+  },
+  {
+    name: 'Bareilly 3D', num: '22', type: 'Web App',
+    deployed: { status: true, label: 'LIVE ON VPS' },
+    tagline: 'My Hometown as a 3D World · Three.js + WebGL',
+    desc: 'My home city rebuilt in the browser from open map and satellite data, so that anyone from Bareilly knows it at once. You can walk, drive, ride the trains and fly, all the way from Jhumka Tiraha to the lake at Nainital.',
+    features: [
+      'More than 280,000 houses stand at their real positions, on the real streets, with 84 places from Bareilly to Baheri, Nawabganj, Kathgodam and Nainital',
+      'Walk around as your own character and talk to people in Hindi or English; a selfie can become your character\'s face, and the photo never leaves the phone',
+      'Drive an auto, a bike, a car, UP Roadways buses or a JCB, by hand or on self drive',
+      'Trains run on the mapped tracks with real stations; drive a WAP-7, a Vande Bharat or the express to Kathgodam from the cab',
+      'Fly a small plane, a passenger plane or a helicopter, with autopilot, working instruments and landings at the real runways',
+      'Nainital with every hill at its real height, the lake, Mall Road, the ropeway and Tiffin Top',
+      'Day, evening and night, live weather, storms and festivals',
+      'Six graphics levels that adjust themselves, instanced drawing and hidden-house culling, so it also runs on phones; a browser test opens the city, drives and checks Nainital before every deploy'
+    ],
+    stack: ['Three.js','WebGL','GLSL','JavaScript','OpenStreetMap','Web Audio','Playwright','Nginx','GitHub Actions'],
+    links: [{label:'LIVE DEMO', icon:'demo', url:'https://bareilly.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/my-hometown-bareilly'}]
   }
 ];
 
@@ -3024,7 +3073,7 @@ function renderProjectSummary() {
   }).join('') + `<div class="ptl-chip"><span class="ptl-dot" style="background:var(--signal)"></span>${deployedCount} of ${total} currently <b>deployed / live</b></div>`;
 }
 
-const FEATURED = ['Random Person Picker', 'GitHub Personality Analyzer', 'InterviewVault'];
+const FEATURED = ['Bareilly 3D', 'Random Person Picker', 'GitHub Personality Analyzer', 'InterviewVault'];
 const STACK_ICO = {
   'React':'react','React 18':'react','React 19':'react','React.js':'react','React Native':'react','Node.js':'nodedotjs',
   'Express':'express','Express.js':'express','MongoDB':'mongodb','Mongoose':'mongoose','MySQL':'mysql','NestJS':'nestjs',
@@ -3526,6 +3575,7 @@ function initSpotlight(projectName, linksId, mediaId, videoId) {
   ).join('') +
   `<button class="btn" type="button" onclick="go('projects', document.getElementById('nav-projects'))">ALL PROJECTS →</button>`;
 }
+initSpotlight('Bareilly 3D', 'spot-links-bareilly', 'spot-media-bareilly', 'spot-video-bareilly');
 initSpotlight('GathaLok', 'spot-links', 'spot-media', 'spot-video');
 initSpotlight('Tabkit', 'spot-links-tabkit', 'spot-media-tabkit', 'spot-video-tabkit');
 initSpotlight('Dabba Mail', 'spot-links-dabba', 'spot-media-dabba', 'spot-video-dabba');
@@ -5167,6 +5217,6 @@ window.addEventListener('hashchange', () => {
 });
 </script>
 <!-- Floating 3D assistant: opens a chat with aiagent.prahladsingh.in -->
-<script src="/agent-bot/agent-bot.js?v=8" defer></script>
+<script src="/agent-bot/agent-bot.js?v=9" defer></script>
 </body>
 </html>

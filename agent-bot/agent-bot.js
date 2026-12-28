@@ -679,7 +679,7 @@
   /** Projects come from the page's own list, so new ones appear here too. */
   function showProjects() {
     var icons = { 'GathaLok': 'gathalok-apk', 'Tabkit': 'tabkit', 'Dabba Mail': 'dabba-mail', 'Random Person Picker': 'randompick', 'GitHub Personality Analyzer': 'github-analyzer' };
-    var first = ['Ansuljhi', 'GathaLok', 'Tabkit', 'Dabba Mail', 'Chor Police Live', 'GitHub Personality Analyzer', 'Random Person Picker', 'Codebase Detective', 'School ERP'];
+    var first = ['Bareilly 3D', 'Ansuljhi', 'GathaLok', 'Tabkit', 'Dabba Mail', 'Chor Police Live', 'GitHub Personality Analyzer', 'Random Person Picker', 'Codebase Detective', 'School ERP'];
     var all = typeof PROJECTS === 'undefined' ? [] : PROJECTS;
     var plain = function (html) { return el('i', '', html).textContent; };
     return first.map(function (name) { return all.find(function (p) { return p.name === name; }); }).filter(Boolean)
