@@ -41,10 +41,10 @@
 <meta name="twitter:image:alt" content="Prahlad Singh — Full-Stack Developer portfolio preview">
 
 <!-- ══════════════════════ FAVICON / ICONS ══════════════════════ -->
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/agent-bot/agent-bot.css?v=8">
 <link rel="alternate" type="application/pdf" href="/prahlad_resume.pdf" title="Prahlad Singh - Resume (PDF)">
@@ -832,6 +832,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 .exp-meta svg { width: 12px; height: 12px; stroke: var(--faint); fill: none; stroke-width: 1.8; }
 .exp-list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
 .exp-list li { font-size: 13px; color: var(--muted); padding-left: 22px; position: relative; line-height: 1.65; }
+.exp-list li b { color: var(--text); font-weight: 800; }
 .exp-list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 8px; height: 1.5px; background: var(--accent); }
 
 /* ── PROJECTS SUMMARY BAR ── */
@@ -2457,11 +2458,9 @@ html[lang] .bc-card:focus-visible .bc-face { outline: 3px solid var(--purple); o
           </div>
           <div class="exp-hl"><span>Full-Stack</span><span>Multi-tenant</span><span>REST APIs</span><span>Auth / RBAC</span><span>Architecture</span><span>Deployments</span></div><div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-javascript"/></svg>JavaScript</span><span class="chip"><svg aria-hidden="true"><use href="#sk-vuedotjs"/></svg>Vue.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-redis"/></svg>Redis</span><span class="chip"><svg aria-hidden="true"><use href="#sk-socketdotio"/></svg>Socket.io</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-pm2"/></svg>PM2</span></div>
           <ul class="exp-list">
-            <li>Developing end-to-end web applications using modern JavaScript technologies.</li>
-            <li>Building scalable frontend interfaces and backend services using Vue.js, Node.js, and Express.js.</li>
-            <li>Designing and integrating RESTful APIs, MongoDB databases, and application business logic.</li>
-            <li>Working on multi-tenant architecture, authentication, authorization, and secure data management.</li>
-            <li>Collaborating on application architecture, system integrations, performance optimization, and production deployments.</li>
+            <li>Built a <b>Day Care module</b> that follows a patient from request and scheduling through admission, procedure, recovery, medication and billing to discharge, across two connected <b>Vue.js and Node.js</b> apps on one MongoDB database.</li>
+            <li>Extending the same platform with an <b>inpatient (IPD) module</b>: admission requests, bed occupancy and insurance pre-authorization.</li>
+            <li>Work on <b>multi-tenant</b> access: login, role-based page permissions and separation of each client company’s data.</li>
           </ul>
         </div>
         <div class="exp-item past reveal">
@@ -2474,11 +2473,10 @@ html[lang] .bc-card:focus-visible .bc-face { outline: 3px solid var(--purple); o
           </div>
           <div class="exp-hl"><span>Backend</span><span>Multi-tenant</span><span>REST APIs</span><span>Auth / RBAC</span><span>Real-time</span><span>DevOps</span></div><div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-redis"/></svg>Redis</span><span class="chip"><svg aria-hidden="true"><use href="#sk-socketdotio"/></svg>Socket.io</span><span class="chip"><svg aria-hidden="true"><use href="#sk-jsonwebtokens"/></svg>JWT</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-pm2"/></svg>PM2</span></div>
           <ul class="exp-list">
-            <li>Developed RESTful APIs and backend services using Node.js, Express.js, and MongoDB.</li>
-            <li>Worked on multi-tenant architecture with company-level data isolation and database management.</li>
-            <li>Implemented authentication, authorization, and role-based access control (RBAC).</li>
-            <li>Integrated real-time communication, medical imaging, location-based services, and payment solutions.</li>
-            <li>Contributed to system performance, backend optimization, and production deployment using Linux, Nginx, and PM2.</li>
+            <li>Built <b>telemedicine video calls</b> (WebRTC, Redis) that reconnect after a network drop and support login from several devices.</li>
+            <li>Built <b>live ambulance tracking</b> with Socket.io and Google Maps, with <b>Razorpay</b> payments and PDF invoices.</li>
+            <li>Developed a <b>DICOM medical image viewer</b> with several panels and drag-and-drop loading of scan series.</li>
+            <li>Designed REST APIs with <b>company-level data isolation</b> in MongoDB and <b>JWT/RBAC</b> access for 5+ user roles; deployed with Nginx, PM2 and GitHub Actions.</li>
           </ul>
         </div>
         <div class="exp-item past reveal">
@@ -2488,7 +2486,7 @@ html[lang] .bc-card:focus-visible .bc-face { outline: 3px solid var(--purple); o
           <div class="exp-hl"><span>Web</span><span>Mobile</span><span>Desktop</span><span>CLI</span></div>
           <div class="chip-row"><span class="chip"><svg aria-hidden="true"><use href="#sk-react"/></svg>React Native</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nodedotjs"/></svg>Node.js</span><span class="chip"><svg aria-hidden="true"><use href="#sk-mongodb"/></svg>MongoDB</span><span class="chip"><svg aria-hidden="true"><use href="#sk-springboot"/></svg>Spring Boot</span><span class="chip"><svg aria-hidden="true"><use href="#sk-googleplay"/></svg>Google Play</span><span class="chip"><svg aria-hidden="true"><use href="#sk-nginx"/></svg>Nginx</span><span class="chip"><svg aria-hidden="true"><use href="#sk-githubactions"/></svg>GitHub Actions</span></div>
           <ul class="exp-list">
-            <li>Designed, built and shipped <b data-proj-count>21</b> full-stack projects across web, mobile, desktop and CLI.</li>
+            <li>Designed, built and shipped <b data-proj-count>22</b> full-stack projects across web, mobile, desktop and CLI.</li>
             <li>Published apps to Google Play and the Microsoft Store, with privacy policies and self-hosted download options.</li>
             <li>Run self-hosted VPS deployments with Nginx and GitHub Actions auto-deploy, including this portfolio.</li>
           </ul>

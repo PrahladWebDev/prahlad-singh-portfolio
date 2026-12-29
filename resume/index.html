@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Resume | Prahlad Singh — Full-Stack MERN/MEVN Developer</title>
-<meta name="description" content="Resume of Prahlad Singh, full-stack MERN/MEVN developer in Gurgaon, India: multi-tenant SaaS, real-time systems, React Native. Read online or download the PDF.">
+<meta name="description" content="Resume of Prahlad Singh, full-stack MERN/MEVN developer in Gurgaon, India: 1.8 years in healthcare SaaS, 22 live projects, Node.js, React, Vue.js, MongoDB, Docker and CI/CD. Read online or download the PDF.">
 <link rel="canonical" href="https://prahladsingh.in/resume">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#fff7ec">
@@ -48,7 +48,7 @@ main{position:relative;z-index:2;padding:6px 22px 24px}
 object{width:100%;height:100%;border:0;display:block}
 .fallback{padding:48px 20px;text-align:center;color:var(--muted);font-weight:700;line-height:1.8}
 .fallback .btn{margin-top:14px}
-.rtext{position:relative;z-index:2;width:100%;max-width:none;margin:0;padding:10px 22px 64px;scroll-margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px;align-items:start}
+.rtext{position:relative;z-index:2;width:100%;max-width:none;margin:0;padding:10px 22px 64px;scroll-margin-top:12px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
 .rcol{display:flex;flex-direction:column;gap:22px;min-width:0}
 .rcard{border:3px solid var(--ink);border-radius:22px;background:var(--card);box-shadow:6px 6px 0 var(--shc);padding:26px 28px;margin:0}
 .r-projgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:stretch}
@@ -78,6 +78,14 @@ object{width:100%;height:100%;border:0;display:block}
 .r-proj:first-of-type{border-top:0;padding-top:0}
 .r-links{font-size:13px;margin-top:2px}
 .r-links a{margin-right:12px}
+.r-wide{grid-column:1/-1}
+.rtext strong{color:var(--text);font-weight:800;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--butter) calc(55% - (1 - var(--glow))*18%),transparent) 62%)}
+.r-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 4px}
+.r-facts div{border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;background:var(--bg)}
+.r-facts b{display:block;font:700 21px 'Fredoka',sans-serif;color:var(--text)}
+.r-facts span{font-size:13px;font-weight:700;color:var(--muted)}
+.r-job2{margin-top:20px;padding-top:18px;border-top:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+@media (max-width:760px){.r-facts{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.rtext{grid-template-columns:1fr}}
 @media (max-width:640px){header{padding:12px 14px;justify-content:center}main{padding:4px 12px 16px}.title{order:-1;width:100%;text-align:center}.sheet{height:calc(100vh - 150px)}.rtext{padding:6px 12px 48px;gap:16px}.rcol{gap:16px}.rcard{padding:20px 18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -102,27 +110,123 @@ object{width:100%;height:100%;border:0;display:block}
   </main>
 
   <div class="rtext" id="text">
-    <div class="rcol">
-    <section class="rcard" id="r-about-card" aria-labelledby="r-about">
-      <h2 id="r-about">Prahlad Singh — <em>Full-Stack Developer</em></h2>
-      <div class="r-meta"><span>MERN / MEVN</span><span>React Native</span><span>Real-Time &amp; Multi-Tenant Systems</span><span>Gurgaon, Haryana, India</span></div>
-      <p>Full-stack developer specializing in MERN/MEVN with production experience in multi-tenant SaaS, JWT/RBAC security, and real-time systems (Socket.io, PeerJS, Redis), plus Java/Spring Boot. Comfortable end-to-end: MongoDB/MySQL schema design, REST APIs, React/Vue/React Native frontends, and Linux DevOps (Nginx, PM2, GitHub Actions). Experienced in healthcare technology, including DICOM imaging, telemedicine, and Razorpay payments. Shipped 14 projects, including a Microsoft Store app and an npm CLI.</p>
+    <section class="rcard r-wide" id="r-about-card" aria-labelledby="r-about">
+      <h2 id="r-about">Prahlad Singh: <em>Full-Stack Developer</em></h2>
+      <div class="r-meta"><span>MERN / MEVN</span><span>Node.js, React, Vue.js, MongoDB</span><span>Gurgaon, India</span></div>
+      <p>Full-stack developer who builds <strong>multi-tenant SaaS</strong> products from database design to deployment. At work I build healthcare software: <strong>telemedicine video calls, live ambulance tracking, DICOM imaging, payments</strong> and hospital workflows. On my own I ship and run live products, so I also handle the <strong>Linux server, Docker, Nginx and CI/CD</strong>. Looking for MERN stack or entry-level DevOps roles.</p>
+      <div class="r-facts">
+        <div><b>1.8 years</b><span>in healthcare SaaS teams</span></div>
+        <div><b>22 projects</b><span>designed, built and live</span></div>
+        <div><b>5 store listings</b><span>3 Google Play, 2 Microsoft Store</span></div>
+        <div><b>19 web apps</b><span>hosted on my own Linux VPS</span></div>
+      </div>
       <div class="r-contact">
         <a href="mailto:prahlad.singh.dev@gmail.com">Email</a>
+        <a href="https://wa.me/919149062842" rel="noopener" target="_blank">WhatsApp</a>
         <a href="https://www.linkedin.com/in/prahlad-singh-52162b232" rel="me noopener" target="_blank">LinkedIn</a>
         <a href="https://github.com/PrahladWebDev" rel="me noopener" target="_blank">GitHub</a>
         <a href="/">Portfolio</a>
       </div>
     </section>
+    <div class="rcol r-main">
+    <section class="rcard" id="r-exp-card" aria-labelledby="r-exp">
+      <h2 id="r-exp"><em>Experience</em></h2>
+      <article>
+        <h3>Mydocin IT Solution Pvt. Ltd. <span class="r-tag">MedTech</span></h3>
+        <div class="r-meta"><span class="r-role">Full-Stack Developer</span><span>May 2026 – Present</span><span>Faridabad, Haryana, India</span></div>
+        <ul>
+          <li>Built a <strong>Day Care module</strong> that follows a patient from request and scheduling through admission, procedure, recovery, medication and billing to discharge, across two connected <strong>Vue.js and Node.js</strong> apps on one MongoDB database.</li>
+          <li>Extending the same platform with an <strong>inpatient (IPD) module</strong>: admission requests, bed occupancy and insurance pre-authorization.</li>
+          <li>Work on <strong>multi-tenant</strong> access: login, role-based page permissions and separation of each client company’s data.</li>
+        </ul>
+      </article>
+      <article class="r-job2">
+        <h3>Lifelayer Health Solutions Pvt. Ltd. <span class="r-tag">MedTech</span></h3>
+        <div class="r-meta"><span class="r-role">Backend Developer</span><span>Mar 2025 – May 2026</span><span>Gurugram, India</span></div>
+        <ul>
+          <li>Built <strong>telemedicine video calls</strong> (WebRTC, Redis) that reconnect after a network drop and support login from several devices.</li>
+          <li>Built <strong>live ambulance tracking</strong> with Socket.io and Google Maps, with <strong>Razorpay</strong> payments and PDF invoices.</li>
+          <li>Developed a <strong>DICOM medical image viewer</strong> with several panels and drag-and-drop loading of scan series.</li>
+          <li>Designed REST APIs with <strong>company-level data isolation</strong> in MongoDB and <strong>JWT/RBAC</strong> access for 5+ user roles; deployed with Nginx, PM2 and GitHub Actions.</li>
+        </ul>
+      </article>
+    </section>
+    <section class="rcard" id="r-proj-card" aria-labelledby="r-proj">
+      <h2 id="r-proj">Selected <em>Projects</em></h2>
+      <div class="r-projgrid">
+      <article class="r-proj">
+        <h3>GathaLok: world folklore platform</h3>
+        <div class="r-meta"><span>React, Redux, Node.js, MongoDB</span></div>
+        <ul>
+          <li><strong>500+ stories from 20+ countries</strong> on web, Android and Windows, with 4 user roles, drafts and admin review.</li>
+          <li>Moved the whole data model from Indian states to countries.</li>
+        </ul>
+        <div class="r-links"><a href="https://gathalok.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://play.google.com/store/apps/details?id=com.gathalok.app" target="_blank" rel="noopener">Google Play</a><a href="https://apps.microsoft.com/detail/9PP0R2RCS99W" target="_blank" rel="noopener">Microsoft Store</a><a href="https://github.com/PrahladWebDev/gathalok" target="_blank" rel="noopener">Code</a></div>
+      </article>
+      <article class="r-proj">
+        <h3>Dabba Mail: disposable inboxes for testing OTP emails</h3>
+        <div class="r-meta"><span>Node.js, Redis, Socket.io</span></div>
+        <ul>
+          <li>Wrote my <strong>own SMTP server</strong> that receives real email, shows it live and picks out the OTP.</li>
+          <li>Limits per IP and per inbox stop a flood of mail from filling the server.</li>
+        </ul>
+        <div class="r-links"><a href="https://tempmail.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/dabba-mail" target="_blank" rel="noopener">Code</a></div>
+      </article>
+      <article class="r-proj">
+        <h3>Personal AI Agent: answers questions about my work</h3>
+        <div class="r-meta"><span>Next.js, TypeScript, PostgreSQL, Docker</span></div>
+        <ul>
+          <li><strong>RAG</strong> with pgvector search and streamed answers.</li>
+          <li><strong>Docker Compose</strong> services are built and health-checked by GitHub Actions on every push.</li>
+        </ul>
+        <div class="r-links"><a href="https://aiagent.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/personal-ai-agent" target="_blank" rel="noopener">Code</a></div>
+      </article>
+      <article class="r-proj">
+        <h3>ShareVault: secure file sharing</h3>
+        <div class="r-meta"><span>React, Node.js, MongoDB, MinIO</span></div>
+        <ul>
+          <li>Resumable uploads, <strong>virus scanning</strong>, expiring links, two-factor login and optional <strong>end-to-end encryption</strong> (AES-256-GCM).</li>
+        </ul>
+        <div class="r-links"><a href="https://sharevault.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/share-vault" target="_blank" rel="noopener">Code</a></div>
+      </article>
+      <article class="r-proj">
+        <h3>Assessment Platform: proctored online exams</h3>
+        <div class="r-meta"><span>Vue 3, Node.js, MongoDB, Socket.io</span></div>
+        <ul>
+          <li>Admin app, candidate app and API with <strong>coding tests</strong>, autosave, webcam recording and live progress for the examiner.</li>
+        </ul>
+        <div class="r-links"><a href="https://admin.assessment.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/assessment-platform" target="_blank" rel="noopener">Code</a></div>
+      </article>
+      <article class="r-proj">
+        <h3>My own hosting: 19 live web apps</h3>
+        <div class="r-meta"><span>Linux VPS, Nginx, PM2, Docker, GitHub Actions</span></div>
+        <ul>
+          <li>Set up and run the server myself: <strong>Nginx</strong> sites, SSL, process management and <strong>automatic deploys</strong> from GitHub.</li>
+        </ul>
+        <div class="r-links"><a href="https://prahladsingh.in/projects" target="_blank" rel="noopener">See them live</a></div>
+      </article>
+      </div>
+      <p class="r-projmore"><span class="r-role">Also built:</span> <a href="https://tabkit.prahladsingh.in/" target="_blank" rel="noopener">Tabkit</a> (550+ browser tools), <a href="https://bareilly.prahladsingh.in/" target="_blank" rel="noopener">Bareilly 3D</a> (Three.js city from map data), <a href="https://play.google.com/store/apps/details?id=com.wardrobemanager.app" target="_blank" rel="noopener">Foldd</a> (React Native app on Google Play), <a href="https://expensetracker.prahladsingh.in/" target="_blank" rel="noopener">Expense Tracker</a> (Java, Spring Boot). <a href="/projects">See all 22 projects →</a></p>
+    </section>
+    </div>
+    <div class="rcol r-side">
     <section class="rcard" id="r-skills-card" aria-labelledby="r-skills">
       <h2 id="r-skills">Technical <em>Skills</em></h2>
       <dl class="r-skills">
-        <dt>Frontend</dt><dd>React.js, Vue.js, Vuetify, React Native (Expo), Next.js, Redux Toolkit, Vuex, TanStack Query, JavaScript (ES6+)/TypeScript, Tailwind CSS, HTML5/CSS3, Vite, Monaco Editor</dd>
-        <dt>Backend</dt><dd>Node.js, Express.js, NestJS, Java, Spring Boot, Spring Security, Spring Data JPA, RESTful APIs, Socket.io, PeerJS (WebRTC), Redis, JWT, RBAC, PHP</dd>
-        <dt>Database</dt><dd>MongoDB, Mongoose, Aggregation Pipelines, Multi-Tenant Architecture, MySQL, Schema Design &amp; Indexing</dd>
-        <dt>DevOps &amp; Tools</dt><dd>Linux, Nginx, PM2, Docker, GitHub Actions (CI/CD), Git, SSH/SCP, SSL, Postman, Puppeteer, Cloudinary, Vitest, Electron</dd>
-        <dt>Publishing</dt><dd>Microsoft Store, Play Store, Android APK Distribution, npm Publishing, CLI Development (Ink)</dd>
-        <dt>Data Viz, AI &amp; APIs</dt><dd>Chart.js, Three.js, D3.js, Gemini API, GitHub API, Razorpay, DICOM Imaging (DWV), OpenWeatherMap API, remove.bg, Cron Automation</dd>
+        <dt>Frontend</dt><dd><strong>React</strong>, <strong>Vue.js</strong>, Next.js, React Native (Expo), <strong>TypeScript</strong>, JavaScript (ES6+), Redux Toolkit, Vuex, TanStack Query, Tailwind CSS, Vuetify</dd>
+        <dt>Backend</dt><dd><strong>Node.js</strong>, <strong>Express.js</strong>, NestJS, REST APIs, <strong>Socket.io</strong>, WebRTC (PeerJS), BullMQ, JWT, RBAC, Java, Spring Boot</dd>
+        <dt>Databases</dt><dd><strong>MongoDB</strong> (aggregation, indexing, multi-tenant design), <strong>Redis</strong>, PostgreSQL (pgvector), MySQL</dd>
+        <dt>DevOps</dt><dd><strong>Linux</strong>, <strong>Docker</strong>, <strong>Nginx</strong>, PM2, <strong>GitHub Actions (CI/CD)</strong>, SSL, MinIO (S3-compatible storage), Git</dd>
+        <dt>Testing and APIs</dt><dd>Playwright, Vitest, Postman, Razorpay, Google Maps, Gemini and Groq AI APIs</dd>
+      </dl>
+    </section>
+    <section class="rcard" id="r-ask-card" aria-labelledby="r-ask">
+      <h2 id="r-ask">Good things to <em>ask me</em></h2>
+      <dl class="r-skills">
+        <dt>Keeping one client’s data away from another</dt><dd>How the healthcare platform separates each company in MongoDB</dd>
+        <dt>Writing an SMTP server</dt><dd>How Dabba Mail receives real mail and survives a flood of it</dd>
+        <dt>Video calls that reconnect</dt><dd>WebRTC, ICE restart, and Redis for the call session</dd>
+        <dt>Push to live</dt><dd>How a push reaches my server through GitHub Actions, Docker or PM2, and Nginx</dd>
       </dl>
     </section>
     <section class="rcard" id="r-edu-card" aria-labelledby="r-edu">
@@ -135,87 +239,9 @@ object{width:100%;height:100%;border:0;display:block}
         <h3>Bachelor of Computer Applications (BCA)</h3>
         <div class="r-meta"><span>Mahatma Jyotiba Phule Rohilkhand University</span><span>2019 – 2022</span></div>
       </article>
-      <p><span class="r-role">Languages:</span> English, Hindi &nbsp;·&nbsp; <span class="r-role">Availability:</span> Open to full-time opportunities</p>
+      <p><span class="r-role">Languages:</span> English, Hindi &nbsp;·&nbsp; <span class="r-role">Availability:</span> open to full-time opportunities</p>
     </section>
     </div>
-    <div class="rcol">
-    <section class="rcard" id="r-exp-card" aria-labelledby="r-exp">
-      <h2 id="r-exp"><em>Experience</em></h2>
-      <article>
-        <h3>Mydocin IT Solution Pvt. Ltd. <span class="r-tag">MedTech</span></h3>
-        <div class="r-meta"><span class="r-role">Full-Stack Developer</span><span>5 May 2026 – Present</span><span>Faridabad, Haryana, India</span></div>
-        <ul>
-          <li>Developing end-to-end web applications using modern JavaScript technologies.</li>
-          <li>Building scalable frontend interfaces and backend services using Vue.js, Node.js, and Express.js.</li>
-          <li>Designing and integrating RESTful APIs, MongoDB databases, and application business logic.</li>
-          <li>Working on multi-tenant architecture, authentication, authorization, and secure data management.</li>
-          <li>Collaborating on application architecture, system integrations, performance optimization, and production deployments.</li>
-        </ul>
-      </article>
-      <article>
-        <h3>Lifelayer Health Solutions Pvt. Ltd. <span class="r-tag">MedTech</span></h3>
-        <div class="r-meta"><span class="r-role">Backend Developer</span><span>17 Mar 2025 – 4 May 2026</span><span>Gurugram, India</span></div>
-        <ul>
-          <li>Developed RESTful APIs and backend services using Node.js, Express.js, and MongoDB.</li>
-          <li>Worked on multi-tenant architecture with company-level data isolation and database management.</li>
-          <li>Implemented authentication, authorization, and role-based access control (RBAC).</li>
-          <li>Integrated real-time communication, medical imaging, location-based services, and payment solutions.</li>
-          <li>Contributed to system performance, backend optimization, and production deployment using Linux, Nginx, and PM2.</li>
-        </ul>
-      </article>
-    </section>
-    <section class="rcard" id="r-proj-card" aria-labelledby="r-proj">
-      <h2 id="r-proj">Selected <em>Projects</em></h2>
-      <div class="r-projgrid">
-      <article class="r-proj">
-        <h3>GathaLok — World Folklore Platform</h3>
-        <div class="r-meta"><span>Web, Android &amp; Windows</span></div>
-        <ul>
-          <li>Built a storytelling platform with 500+ stories across 20+ countries, a contributor workflow (drafts, admin review), an admin CMS, and JWT auth with 4 roles; published the desktop edition on the Microsoft Store.</li>
-          <li>Led a large-scale architecture migration from a state-wise to a country-wise data model across the entire application.</li>
-        </ul>
-        <div class="r-links"><a href="https://gathalok.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://apps.microsoft.com/detail/9PP0R2RCS99W" target="_blank" rel="noopener">Microsoft Store</a><a href="https://github.com/PrahladWebDev/gathalok.git" target="_blank" rel="noopener">GitHub</a></div>
-      </article>
-      <article class="r-proj">
-        <h3>Foldd — Wardrobe &amp; Outfit Planning App</h3>
-        <div class="r-meta"><span>React Native</span></div>
-        <ul>
-          <li>Built a full-stack Expo app with a Node/Express/MongoDB backend: outfit builder, laundry tracker, weather-aware suggestions (OpenWeatherMap), and a trip packing-list generator.</li>
-          <li>Built a Stats tab on MongoDB aggregation pipelines (wear timelines, cost-per-wear) with react-native-svg charts, plus remove.bg photo cleanup.</li>
-        </ul>
-        <div class="r-links"><a href="https://github.com/PrahladWebDev/wardrobe-manager-react-native" target="_blank" rel="noopener">GitHub</a></div>
-      </article>
-      <article class="r-proj">
-        <h3>Assessment Platform — Proctored Online Exams</h3>
-        <ul>
-          <li>Built three coordinated apps (Vue 3 + Vuetify admin, proctored candidate app with Monaco editor, Node/Express/MongoDB backend) with autosave, auto-submit timers, and webcam/screen recording.</li>
-          <li>Added copy-paste/devtools violation detection, bulk CSV/XLSX import, and a live progress dashboard over Socket.IO with optional Redis cache.</li>
-        </ul>
-        <div class="r-links"><a href="https://admin.assessment.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/assessment-platform" target="_blank" rel="noopener">GitHub</a></div>
-      </article>
-      <article class="r-proj">
-        <h3>Expense Tracker — Spring Boot &amp; React (TypeScript)</h3>
-        <ul>
-          <li>Built a Java 21 / Spring Boot 3 / MySQL backend with JWT refresh-token rotation, RBAC, and a Splitwise-style group system with a debt-simplification engine; added receipt OCR and PDF/CSV reports.</li>
-          <li>Wrote Mockito and Vitest unit tests; fully Dockerized with docker-compose for one-command startup.</li>
-        </ul>
-        <div class="r-links"><a href="https://expensetracker.prahladsingh.in/" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/expense-tracker-java" target="_blank" rel="noopener">GitHub</a></div>
-      </article>
-      <article class="r-proj">
-        <h3>Codebase Detective — Deterministic Codebase Analysis</h3>
-        <ul>
-          <li>Built a tool (ZIP or GitHub URL) producing architecture reports via Babel AST import resolution, a React Flow dependency graph, DFS circular-dependency detection, and git churn analysis; hardened against zip-slip/path traversal.</li>
-        </ul>
-        <div class="r-links"><a href="https://detective.prahladsingh.in/analyze" target="_blank" rel="noopener">Live</a><a href="https://github.com/PrahladWebDev/codebase-detective.git" target="_blank" rel="noopener">GitHub</a></div>
-      </article>
-      </div>
-      <p class="r-projmore"><a href="/projects">See all 22 projects →</a></p>
-    </section>
-    </div>
-
-
-
-
   </div>
   <script>
     // If the browser can't preview PDFs inline, download automatically
