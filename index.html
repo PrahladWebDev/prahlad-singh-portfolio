@@ -1923,6 +1923,42 @@ html[lang] .game-panel{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--sh
 html[lang] .game-hud,html[lang] .game-x{border-color:var(--ink)}
 html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:var(--text);font-weight:800}
 @media (prefers-reduced-motion:reduce){.wave-btn:hover .wave-hand,.wave-btn.waving .wave-hand,.live-pill .dot{animation:none}.wave-float{animation-duration:.01s}}
+/* ══════════════ 3D BUSINESS CARD (Contact) ══════════════ */
+.bc { --w: min(100%, 540px); max-width: 1000px; margin: -14px 0 40px; display: flex; flex-direction: column; align-items: center; }
+.bc-stage { width: 100%; display: grid; place-items: center; padding: 26px 0 40px; perspective: 1500px; position: relative; overflow: hidden; }
+.bc-card {
+  --rx: 0deg; --ry: 0deg; --g: 102%;
+  width: calc(100% - 28px); max-width: 540px; aspect-ratio: 1.7; position: relative;
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
+}
+.bc-card.drag { cursor: grabbing; }
+.bc-body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); will-change: transform; }
+.bc-body > * { position: absolute; inset: 0; border-radius: 20px; }
+.bc-edge { background: #0b4fc4; }
+.bc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; container-type: inline-size; color: #081430; font-family: 'Nunito', sans-serif; }
+.bc-face::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.26) 50%, transparent 65%); background-size: 300% 100%; background-position: var(--g) 0; }
+.bc-front { background: #030814; color: #fff; transform: translateZ(4.5px); }
+.bc-back  { background: #eef4ff; transform: rotateY(180deg) translateZ(4.5px); }
+.bc-front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.bc-id { position: absolute; left: 61.5%; right: 3cqw; top: 7.5cqw; }
+.bc-name { font: 700 10cqw/.95 'Fredoka', 'Nunito', sans-serif; letter-spacing: -.02em; color: #fff; }
+.bc-role { margin-top: 3.2cqw; font: 600 4.1cqw/1.2 'Fredoka', 'Nunito', sans-serif; color: #8fc0ff; }
+.bc-stack { margin-top: 1cqw; font-weight: 800; font-size: 3.15cqw; line-height: 1.35; }
+.bc-back { padding: 0; }
+.bc-in { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0,1fr) 31cqw; gap: 4cqw; padding: 6cqw 5.5cqw 5cqw; align-content: space-between; }
+.bc-h { font: 700 6.4cqw/1.05 'Fredoka', 'Nunito', sans-serif; margin: 0; }
+.bc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5cqw; align-self: end; }
+.bc-list a { display: flex; align-items: center; gap: 2cqw; padding: .95cqw 0; color: #081430; text-decoration: none; font-weight: 800; font-size: 3.25cqw; line-height: 1.25; white-space: nowrap; -webkit-user-drag: none; }
+.bc-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bc-list a:focus-visible { outline: 2px solid #0b4fc4; outline-offset: 2px; border-radius: 4px; }
+.bc-list svg { width: 4.4cqw; height: 4.4cqw; flex: none; fill: none; stroke: #0b4fc4; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bc-qr { align-self: end; text-align: center; font-weight: 800; font-size: 3cqw; line-height: 1.3; }
+.bc-qr svg { display: block; width: 100%; height: auto; border-radius: 1.6cqw; margin-bottom: 1.2cqw; }
+.bc-shadow { position: absolute; bottom: 12px; left: 50%; width: min(78%, 420px); height: 20px; margin-left: calc(min(78%, 420px) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgba(20,14,50,.42), transparent); transform: scaleX(var(--sh, 1)); }
+.bc-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+.bc-tip { font-size: 13px; font-weight: 700; color: var(--muted); }
+html[lang] .bc-card:focus-visible .bc-face { outline: 3px solid var(--purple); outline-offset: -3px; }
 </style>
 </head>
 <body>
@@ -2529,6 +2565,43 @@ html[lang] .game-link{border:2px solid var(--ink);background:var(--card);color:v
       <div class="eyebrow">09 — CONTACT</div>
       <h2 class="sec-title">Let's<br><em>Connect.</em></h2>
       <p class="sec-sub">Open to new opportunities — let's build something together</p>
+
+      <!-- 3D business card: drag to spin, tap to flip -->
+      <div class="bc" id="business-card">
+        <div class="bc-stage">
+          <div class="bc-shadow" aria-hidden="true"></div>
+          <div class="bc-card" id="bc-card" tabindex="0" role="group" aria-label="Business card of Prahlad Singh. Press Enter to flip it, left and right arrows to turn it.">
+            <div class="bc-body">
+              <i class="bc-edge" style="transform:translateZ(-4px)"></i><i class="bc-edge" style="transform:translateZ(-3px)"></i><i class="bc-edge" style="transform:translateZ(-2px)"></i><i class="bc-edge" style="transform:translateZ(-1px)"></i><i class="bc-edge" style="transform:translateZ(0px)"></i><i class="bc-edge" style="transform:translateZ(1px)"></i><i class="bc-edge" style="transform:translateZ(2px)"></i><i class="bc-edge" style="transform:translateZ(3px)"></i><i class="bc-edge" style="transform:translateZ(4px)"></i>
+              <div class="bc-face bc-front">
+                <img src="/business-card.webp" alt="Prahlad Singh in a white hoodie" width="1088" height="640" draggable="false">
+                <div class="bc-id">
+                  <div class="bc-name">Prahlad Singh</div>
+                  <div class="bc-role">Full-Stack Developer</div>
+                  <div class="bc-stack">MERN / MEVN<br>Gurgaon, India</div>
+                </div>
+              </div>
+              <div class="bc-face bc-back" inert>
+                <div class="bc-in">
+                  <p class="bc-h" style="grid-column:1/-1">Let’s build something.</p>
+                  <ul class="bc-list">
+                    <li><a href="mailto:prahlad.singh.dev@gmail.com" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 8l8 5.5L20 8"/></svg>prahlad.singh.dev@gmail.com</a></li>
+                    <li><a href="https://wa.me/919149062842" target="_blank" rel="me noopener" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.8-1.2A8.5 8.5 0 1 0 12 3z"/></svg>+91 91490 62842</a></li>
+                    <li><a href="https://github.com/PrahladWebDev" target="_blank" rel="me noopener" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.8"/><circle cx="6.5" cy="18.5" r="2.8"/><circle cx="17" cy="12" r="2.8"/><path d="M6.5 8.5v7M9 6c4 0 6 1 7 3.4"/></svg>PrahladWebDev</a></li>
+                    <li><a href="https://www.linkedin.com/in/prahlad-singh-52162b232" target="_blank" rel="me noopener" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M8 11v6M8 7.5v.1M12 17v-6M12 13.5c0-1.8 1.2-2.6 2.4-2.6S17 11.800 17 13.700V17"/></svg>in/prahlad-singh</a></li>
+                    <li><a href="https://prahladsingh.in/" target="_blank" rel="me noopener" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.400 3.700 3.400 14.300 0 18M12 3c-3.400 3.700-3.400 14.300 0 18"/></svg>prahladsingh.in</a></li>
+                  </ul>
+                  <div class="bc-qr"><svg viewBox="-2 -2 29 29" role="img" aria-label="QR code that opens prahladsingh.in" shape-rendering="crispEdges"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM8 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z" fill="#081430"/></svg>Scan to open</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bc-bar">
+          <button class="btn primary" type="button" id="bc-flip">See the back</button>
+          <span class="bc-tip">Drag to spin, tap to flip</span>
+        </div>
+      </div>
 
       <div class="contact-grid">
         <a class="contact-card reveal" href="mailto:prahlad.singh.dev@gmail.com" title="Email Prahlad Singh">
@@ -5190,6 +5263,102 @@ fetchFullGitHub();
     pending = b.dataset.slug;
     go('articles', document.getElementById('nav-articles'));
   });
+})();
+
+// ══════════════════════════════════════════════════════════════
+// 3D BUSINESS CARD — drag to spin all the way round, tap to flip
+// ══════════════════════════════════════════════════════════════
+(function businessCard() {
+  const card = document.getElementById('bc-card');
+  if (!card) return;
+  const wrap = document.getElementById('business-card'), btn = document.getElementById('bc-flip');
+  const front = card.querySelector('.bc-front'), back = card.querySelector('.bc-back'), shadow = wrap.querySelector('.bc-shadow');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let ry = 0, rx = 0, vy = 0, target = 0, tx = 0, drag = null, moved = 0, raf = 0, last = 0, met = false, showingBack = null;
+
+  function paint() {
+    card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+    card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+    card.style.setProperty('--g', (102 - Math.abs(Math.sin(ry * Math.PI / 180)) * 100).toFixed(1) + '%');
+    shadow.style.setProperty('--sh', (0.25 + 0.75 * Math.abs(Math.cos(ry * Math.PI / 180))).toFixed(3));
+    const b = Math.cos(ry * Math.PI / 180) < 0;
+    if (b !== showingBack) {               // only the side you can see takes clicks and focus
+      showingBack = b; front.inert = b; back.inert = !b;
+      btn.textContent = b ? 'See the front' : 'See the back';
+    }
+  }
+  function tick(t) {
+    const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t;
+    if (!drag) {                           // spring to the chosen side
+      vy += ((target - ry) * 38 - vy * 8.5) * dt; ry += vy * dt;
+      rx += (tx - rx) * Math.min(1, dt * 7);
+    }
+    paint();
+    if (drag || Math.abs(target - ry) > 0.05 || Math.abs(vy) > 0.3 || Math.abs(tx - rx) > 0.05) raf = requestAnimationFrame(tick);
+    else { ry = target; vy = 0; raf = 0; paint(); }
+  }
+  function wake() {
+    if (calm.matches && !drag) { ry = target; rx = tx = 0; vy = 0; paint(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  function flip(dir) { met = true; target = Math.round(target / 180) * 180 + 180 * (dir || 1); tx = 0; wake(); }
+
+  card.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; vy = 0; met = true;
+  });
+  window.addEventListener('pointermove', e => {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(0.008, (now - drag.t) / 1000);
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 6) {
+        card.classList.add('drag');
+        const step = dx * 200 / card.offsetWidth;
+        ry += step; vy = vy * 0.6 + (step / dt) * 0.4;
+        rx = Math.max(-28, Math.min(28, rx - dy * 0.18));
+        wake();
+      }
+      drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+    } else if (!drag && e.pointerType === 'mouse' && !calm.matches && card.contains(e.target)) {
+      const r = card.getBoundingClientRect();            // lean towards the mouse
+      tx = -((e.clientY - r.top) / r.height - 0.5) * 12;
+      target = Math.round(target / 180) * 180 + ((e.clientX - r.left) / r.width - 0.5) * 16;
+      wake();
+    }
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (performance.now() - drag.t > 80) vy = 0;
+    drag = null; card.classList.remove('drag');
+    vy = Math.max(-1600, Math.min(1600, vy)); tx = 0;
+    if (moved > 6) target = Math.round((ry + vy * 0.22) / 180) * 180;   // a hard flick goes round more than once
+    wake();
+  }
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
+  card.addEventListener('pointerleave', () => { if (!drag) { tx = 0; target = Math.round(target / 180) * 180; wake(); } });
+  card.addEventListener('dragstart', e => e.preventDefault());
+  card.addEventListener('click', e => {
+    if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }  // that was a spin, not a click
+    if (!e.target.closest('a')) flip(1);
+  }, true);
+  card.addEventListener('keydown', e => {
+    if (e.target !== card) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); flip(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); }
+  });
+  btn.addEventListener('click', () => flip(1));
+
+  // one full turn the first time it is seen, so people know it spins
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      if (!es.some(x => x.isIntersecting)) return;
+      io.disconnect();
+      if (!calm.matches) setTimeout(() => { if (!met) { target = 360; wake(); } }, 700);
+    }, { threshold: 0.6 });
+    io.observe(card);
+  }
+  paint();
 })();
 
 // ══════════════════════════════════════════════════════════════
