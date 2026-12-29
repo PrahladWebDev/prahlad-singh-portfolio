@@ -2692,17 +2692,19 @@ const PROJECTS = [
   {
     name: 'ShareVault', num: '02', type: 'Web App',
     deployed: { status: true, label: 'LIVE ON VPS' },
-    tagline: 'Secure File &amp; Video Sharing Platform · MERN',
-    desc: 'A production-ready file sharing platform with auto-expiring links, role-based access, and a dedicated admin Video Vault. Built the full system — from JWT auth and rate-limited uploads to a cron-based cleanup engine that purges expired files off the VPS filesystem every 10 minutes.',
+    tagline: 'Secure File Sharing with Links That Expire · MERN',
+    desc: 'A file sharing platform where every link can have a password, an expiry and a download limit. Files are kept in MinIO object storage with their details in MongoDB, each upload is checked for viruses, and a cleanup job deletes expired files by itself.',
     features: [
-      'Password-protected, expiring public share links with OTP verification &amp; download limits',
-      'Admin Video Vault — upload, stream, and manage videos separately from regular files',
-      'JWT access + refresh token auth (httpOnly cookies), bcrypt hashing, RBAC (user/admin)',
-      'Auto-expiry engine — 24hr TTL on user files, storage usage tracking, cleanup logs',
-      'Admin dashboard — analytics, storage stats, user management, unified file+video listings',
-      'Hardened uploads — Multer MIME/extension validation, path-traversal prevention, rate limiting'
+      'Resumable uploads sent in parts, pasted screenshots, ClamAV virus scanning and image thumbnails',
+      'Links with a password, expiry, download limit, custom name and QR code',
+      'One link for several files with zip download, and request links so others can send you files',
+      'Optional end-to-end encryption (AES-256-GCM in the browser); the key stays in the link',
+      'Previews for images, video, audio, PDF and text',
+      'Google sign-in, two-factor authentication, device sessions, and JWT access + refresh tokens',
+      'Folders, tags, bulk actions, per-link stats and download notifications',
+      'Admin dashboard with per-user limits, abuse reports and cleanup logs'
     ],
-    stack: ['React 18','Node.js','Express','MongoDB','Tailwind CSS','JWT','React Query','Node Cron'],
+    stack: ['React 18','Node.js','Express','MongoDB','MinIO','ClamAV','Tailwind CSS','React Query','JWT','Node Cron'],
     links: [{label:'LIVE DEMO', icon:'demo', url:'https://sharevault.prahladsingh.in/'}, {label:'GITHUB', icon:'github', url:'https://github.com/PrahladWebDev/share-vault.git'}]
   },
   {
